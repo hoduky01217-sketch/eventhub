@@ -126,6 +126,13 @@
                 <!-- Right: Actions -->
                 <div class="w-full md:w-auto flex flex-row md:flex-col gap-2 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
 
+                    @if($registration->status === 'registered')
+                        <a href="{{ route('tickets.show', $registration) }}"
+                           class="flex-1 md:flex-none text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
+                            Xem vé QR
+                        </a>
+                    @endif
+
                     @if($event->status === 'published' && $event->category->is_active)
                         <a href="{{ route('events.show', $event->slug) }}"
                            class="flex-1 md:flex-none text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-blue-600 transition shadow-sm">

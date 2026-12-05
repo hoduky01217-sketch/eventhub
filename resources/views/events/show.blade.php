@@ -214,6 +214,12 @@
                                 @endif
                             </div>
 
+                            <a href="{{ route('tickets.show', $registration) }}"
+                               class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
+                                <x-icons.qr-code class="w-4 h-4" />
+                                <span>Xem vé QR</span>
+                            </a>
+
                             @if(!$registration->checked_in_at && now()->lessThan($event->starts_at))
                                 <form method="POST"
                                       action="{{ route('registrations.destroy', $registration) }}"

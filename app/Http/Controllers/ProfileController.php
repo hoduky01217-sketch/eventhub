@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -47,6 +48,14 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Sự kiện bắt buộc có người tạo, nên không thể xóa tài khoản này.
+        // Phải kiểm tra trước khi đăng xuất.
+        if ($user->createdEvents()->exists()) {
+            throw ValidationException::withMessages([
+                'password' => 'Không thể xóa tài khoản đã tạo sự kiện.',
+            ])->errorBag('userDeletion');
+        }
 
         Auth::logout();
 

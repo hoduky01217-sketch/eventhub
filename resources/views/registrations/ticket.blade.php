@@ -142,22 +142,6 @@
                     </div>
                 @endif
 
-                    <div class="mt-6 bg-emerald-50 text-emerald-800 border border-emerald-200
-                                rounded-2xl p-4 text-sm font-semibold">
-                        ✓ Đã check-in lúc {{ $registration->checked_in_at->format('d/m/Y H:i') }}
-                    </div>
-                @elseif($registration->event->status === 'cancelled')
-                    <div class="mt-6 bg-rose-50 text-rose-700 border border-rose-200
-                                rounded-2xl p-4 text-sm font-semibold">
-                        Sự kiện đã bị hủy. Vé không còn hiệu lực.
-                    </div>
-                @else
-                    <div class="mt-6 bg-amber-50 text-amber-800 border border-amber-200
-                                rounded-2xl p-4 text-sm font-semibold">
-                        Chưa check-in
-                    </div>
-                @endif
-
             </div>
 
             <div class="mt-8 text-center print:hidden">

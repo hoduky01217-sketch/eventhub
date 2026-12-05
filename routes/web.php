@@ -111,9 +111,4 @@ Route::middleware('auth')->group(function () {
 
 });
 
-// Đường dẫn xem trước 3 phương án UI Admin Dashboard
-Route::get('/admin-preview', function () {
-    return response()->file(public_path('admin-dashboard-preview.html'));
-})->name('admin.preview');
-
 require __DIR__.'/auth.php';
