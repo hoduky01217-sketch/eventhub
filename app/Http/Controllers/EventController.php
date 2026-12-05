@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Event;
 use App\Models\Registration;
+use App\Services\WaitlistService;
 use Illuminate\Http\Request;
 
 class EventController extends Controller
@@ -21,7 +22,7 @@ class EventController extends Controller
         $query = Event::with('category')
             ->withCount([
                 'registrations as registered_count' => function ($q) {
-                    $q->where('status', 'registered');
+                    $q->occupying();
                 }
             ])
             ->where('status', 'published')
@@ -84,7 +85,7 @@ class EventController extends Controller
 
         $event->loadCount([
             'registrations as registered_count' => function ($q) {
-                $q->where('status', 'registered');
+                $q->occupying();
             }
         ]);
 
@@ -112,11 +113,46 @@ class EventController extends Controller
             $remaining > 0 &&
             (!$registration || $registration->status === 'cancelled');
 
+        $canJoinWaitlist =
+            auth()->check() &&
+            auth()->user()->role === 'user' &&
+            $event->starts_at->isFuture() &&
+            now()->lessThanOrEqualTo($event->registration_deadline) &&
+            $remaining === 0 &&
+            (!$registration || $registration->status === 'cancelled');
+
+        $waitlistPosition = $registration?->status === 'waitlisted'
+            ? app(WaitlistService::class)->position($registration)
+            : null;
+
+        $reviews = $event->reviews()
+            ->with('user')
+            ->latest('updated_at')
+            ->paginate(10)
+            ->fragment('reviews');
+
+        $reviewStats = [
+            'count' => $reviews->total(),
+            'average' => (float) $event->reviews()->avg('rating'),
+        ];
+
+        $canReview = $event->canBeReviewedBy(auth()->user());
+
+        $myReview = auth()->check()
+            ? $event->reviews()->where('user_id', auth()->id())->first()
+            : null;
+
         return view('events.show', compact(
             'event',
             'registration',
             'remaining',
-            'canRegister'
+            'canRegister',
+            'canJoinWaitlist',
+            'waitlistPosition',
+            'reviews',
+            'reviewStats',
+            'canReview',
+            'myReview'
         ));
     }
 }

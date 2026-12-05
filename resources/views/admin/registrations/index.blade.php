@@ -34,7 +34,7 @@
             @endif
 
             <!-- Thống kê -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 mb-7">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6 mb-7">
 
                 <div class="bg-white rounded-2xl p-6 border shadow-sm">
                     <p class="text-slate-500 text-sm">Đã đăng ký</p>
@@ -47,6 +47,13 @@
                     <p class="text-slate-500 text-sm">Đã check-in</p>
                     <p class="text-3xl font-black text-emerald-600 mt-2">
                         {{ $summary['checkedIn'] }}
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border shadow-sm">
+                    <p class="text-slate-500 text-sm">Danh sách chờ</p>
+                    <p class="text-3xl font-black text-amber-600 mt-2">
+                        {{ $summary['waitlisted'] }}
                     </p>
                 </div>
 
@@ -81,15 +88,12 @@
 
                             <option value="">Tất cả trạng thái</option>
 
-                            <option value="registered"
-                                @selected(request('status') === 'registered')>
-                                Đã đăng ký
-                            </option>
-
-                            <option value="cancelled"
-                                @selected(request('status') === 'cancelled')>
-                                Đã hủy
-                            </option>
+                            @foreach(\App\Models\Registration::STATUSES as $value => $label)
+                                <option value="{{ $value }}"
+                                    @selected(request('status') === $value)>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
                         </select>
 
                         <button type="submit"
@@ -134,15 +138,9 @@
                                     </td>
 
                                     <td class="p-3">
-                                        @if($registration->status === 'registered')
-                                            <span class="text-emerald-600">
-                                                Đã đăng ký
-                                            </span>
-                                        @else
-                                            <span class="text-rose-600">
-                                                Đã hủy
-                                            </span>
-                                        @endif
+                                        <span class="{{ ['registered' => 'text-emerald-600', 'pending_payment' => 'text-amber-600', 'waitlisted' => 'text-amber-600'][$registration->status] ?? 'text-rose-600' }}">
+                                            {{ $registration->statusLabel() }}
+                                        </span>
                                     </td>
 
                                     <td class="p-3">
@@ -158,9 +156,9 @@
                                     </td>
 
                                     <td class="p-3">
-                                        @if($registration->status === 'registered' && !$registration->checked_in_at && $event->ends_at->isFuture())
+                                        @if($registration->status !== 'cancelled' && !$registration->checked_in_at && $event->ends_at->isFuture())
                                             <div class="flex gap-3">
-                                                @if($event->status === 'published')
+                                                @if($event->status === 'published' && $registration->status === 'registered')
                                                     <form method="POST"
                                                           action="{{ route('admin.events.registrations.check-in', [$event, $registration]) }}"
                                                           onsubmit="return confirm('Xác nhận check-in cho người này?')">
@@ -177,7 +175,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="text-rose-600 hover:underline">
-                                                        Hủy vé
+                                                        {{ $registration->status === 'waitlisted' ? 'Xóa khỏi hàng chờ' : 'Hủy vé' }}
                                                     </button>
                                                 </form>
                                             </div>

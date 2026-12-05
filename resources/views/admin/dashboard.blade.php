@@ -300,6 +300,14 @@
                                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-100">
                                                 Đã hủy
                                             </span>
+                                        @elseif($registration->status === 'pending_payment')
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                                Chờ thanh toán
+                                            </span>
+                                        @elseif($registration->status === 'waitlisted')
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                                Danh sách chờ
+                                            </span>
                                         @elseif($registration->checked_in_at)
                                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
                                                 Đã check-in

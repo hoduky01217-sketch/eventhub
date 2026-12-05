@@ -12,3 +12,8 @@ Artisan::command('inspire', function () {
 Schedule::command('events:send-reminders')
     ->hourly()
     ->withoutOverlapping();
+
+// Đối chiếu giao dịch MoMo và thu hồi chỗ quá hạn
+Schedule::command('payments:expire')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();

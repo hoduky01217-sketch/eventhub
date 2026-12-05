@@ -38,6 +38,7 @@ class EventCancelled extends Notification implements ShouldQueue
             ->line('Rất tiếc, sự kiện "' . $this->event->title . '" đã bị hủy.')
             ->line('Thời gian dự kiến: ' . $this->event->starts_at->format('d/m/Y H:i'))
             ->line('Vé của bạn không còn hiệu lực.')
+            ->line($this->event->isPaid() ? 'Nếu bạn đã thanh toán, ban tổ chức sẽ hoàn tiền cho bạn.' : 'Cảm ơn bạn đã quan tâm.')
             ->action('Xem sự kiện khác', route('home'));
     }
 }

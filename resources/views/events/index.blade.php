@@ -261,7 +261,7 @@
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
                                     <x-icons.users class="w-4 h-4 text-slate-400 shrink-0" />
-                                    <span>{{ $event->registered_count }} / {{ $event->capacity }} người tham gia</span>
+                                    <span>{{ $event->registered_count }} / {{ $event->capacity }} người tham gia · <strong class="text-slate-700">{{ $event->priceLabel() }}</strong></span>
                                 </div>
                                 <span class="text-[11px] font-semibold {{ $isFull ? 'text-rose-600' : 'text-slate-400' }}">
                                     {{ $fillPercent }}%

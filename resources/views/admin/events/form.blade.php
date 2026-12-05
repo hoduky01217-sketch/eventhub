@@ -135,6 +135,24 @@
                         </div>
 
                         <div>
+                            <label for="price" class="block font-medium mb-2">
+                                Giá vé (đồng) *
+                            </label>
+                            <input type="number"
+                                   id="price"
+                                   name="price"
+                                   required
+                                   min="0"
+                                   max="50000000"
+                                   step="1000"
+                                   value="{{ old('price', $event->price ?? 0) }}"
+                                   class="w-full rounded-lg border-gray-300">
+                            <p class="text-xs text-gray-500 mt-1">
+                                Nhập 0 nếu miễn phí. Vé có phí từ 10.000 đồng.
+                            </p>
+                        </div>
+
+                        <div>
                             <label class="block font-medium mb-2">
                                 Trạng thái *
                             </label>

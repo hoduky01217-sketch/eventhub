@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Payment;
 use App\Models\Registration;
+use App\Services\PaymentService;
 use App\Services\RegistrationService;
+use App\Services\WaitlistService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RegistrationController extends Controller
 {
@@ -41,11 +45,41 @@ class RegistrationController extends Controller
             return redirect()->route('verification.notice');
         }
 
-        $service->register($event, $request->user());
+        $method = $request->validate([
+            'method' => ['sometimes', Rule::in(array_keys(Payment::METHODS))],
+        ])['method'] ?? array_key_first(Payment::METHODS);
+
+        $registration = $service->register($event, $request->user());
+
+        if ($registration->status === 'pending_payment') {
+            return redirect()->away(
+                app(PaymentService::class)->start($registration, $method)
+            );
+        }
 
         return redirect()
             ->route('registrations.index')
             ->with('success', 'Đăng ký tham gia sự kiện thành công!');
+    }
+
+    // Vào danh sách chờ
+    public function waitlist(
+        Request $request,
+        Event $event,
+        WaitlistService $service
+    ) {
+        abort_if($request->user()->role !== 'user', 403);
+
+        if (config('eventhub.require_verified_email') &&
+            !$request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
+        $service->join($event, $request->user());
+
+        return redirect()
+            ->route('registrations.index')
+            ->with('success', 'Bạn đã vào danh sách chờ. Chúng tôi sẽ gửi email khi có chỗ.');
     }
 
     // Xử lý hủy đăng ký
@@ -58,8 +92,12 @@ class RegistrationController extends Controller
 
         $service->cancel($registration, $request->user());
 
+        $needsRefund = $registration->payments()
+            ->where('status', 'refund_required')
+            ->exists();
+
         return redirect()
             ->route('registrations.index')
-            ->with('success', 'Hủy đăng ký thành công!');
+            ->with('success', 'Hủy đăng ký thành công!' . ($needsRefund ? ' Ban tổ chức sẽ hoàn tiền cho bạn.' : ''));
     }
 }

@@ -9,6 +9,20 @@
     <div class="py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
 
+            @if(session('success'))
+                <div class="bg-green-100 text-green-700 p-3 rounded mb-4">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="bg-red-100 text-red-700 p-3 rounded mb-4">
+                    @foreach($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Chọn sự kiện đang soát vé -->
             <div class="bg-white rounded-2xl shadow p-6 mb-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -33,7 +47,8 @@
 
                     @if($selectedEvent)
                         <form method="GET"
-                              action="{{ route('admin.events.registrations', $selectedEvent) }}">
+                              action="{{ route('admin.checkin.index') }}">
+                            <input type="hidden" name="event_id" value="{{ $selectedEvent->id }}">
                             <label for="participant-search" class="block font-bold mb-2">
                                 Không có mã QR? Tìm theo tên hoặc email
                             </label>
@@ -41,7 +56,9 @@
                                 <input type="text"
                                        id="participant-search"
                                        name="q"
+                                       value="{{ request('q') }}"
                                        required
+                                       minlength="2"
                                        class="flex-1 rounded-lg border-gray-300">
                                 <button type="submit"
                                         class="bg-gray-800 text-white px-5 py-2 rounded-lg">
@@ -57,6 +74,37 @@
                     @endif
 
                 </div>
+
+                @if($matches !== null)
+                    <div class="mt-5 divide-y border-t">
+                        @forelse($matches as $match)
+                            <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-semibold">{{ $match->user->name }}</p>
+                                    <p class="text-xs text-gray-500">{{ $match->user->email }}</p>
+                                </div>
+
+                                @if($match->checked_in_at)
+                                    <span class="text-sm text-green-700">
+                                        Đã check-in lúc {{ $match->checked_in_at->format('d/m/Y H:i') }}
+                                    </span>
+                                @else
+                                    <form method="POST"
+                                          action="{{ route('admin.checkin.manual', [$selectedEvent, $match]) }}"
+                                          onsubmit="return confirm('Xác nhận check-in cho người này?')">
+                                        @csrf
+                                        <button type="submit"
+                                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                                            Check-in
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        @empty
+                            <p class="py-3 text-sm text-gray-500">Không tìm thấy người có vé phù hợp.</p>
+                        @endforelse
+                    </div>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -84,6 +84,10 @@ class GoogleAuthService
     // Đăng nhập Google chỉ dành cho khách
     private function ensureCustomer(User $user): void
     {
+        if ($user->isBlocked()) {
+            $this->fail('Tài khoản của bạn đã bị khóa.');
+        }
+
         if ($user->role !== 'user') {
             $this->fail('Tài khoản này vui lòng đăng nhập bằng email và mật khẩu.');
         }

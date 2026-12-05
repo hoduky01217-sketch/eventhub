@@ -35,6 +35,7 @@ class RegistrationCancelledByAdmin extends Notification implements ShouldQueue
             ->subject('Vé đã bị hủy: ' . $this->event->title)
             ->greeting('Xin chào ' . $notifiable->name . '!')
             ->line('Ban tổ chức đã hủy đăng ký của bạn cho sự kiện "' . $this->event->title . '".')
+            ->line('Nếu bạn đã thanh toán, ban tổ chức sẽ hoàn tiền cho bạn.')
             ->line('Nếu cần giải đáp, vui lòng liên hệ ban tổ chức.');
     }
 }

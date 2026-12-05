@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Event;
+use App\Models\Payment;
 use App\Notifications\EventCancelled;
+use App\Services\WaitlistService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -21,7 +23,7 @@ class EventController extends Controller
         $events = Event::with(['category', 'creator'])
             ->withCount([
                 'registrations as registered_count' => function ($query) {
-                    $query->where('status', 'registered');
+                    $query->occupying();
                 }
             ])
             ->when($request->filled('q'), function ($query) use ($request) {
@@ -130,7 +132,7 @@ public function update(Request $request, Event $event)
                 ->firstOrFail();
 
             $registeredCount = $lockedEvent->registrations()
-                ->where('status', 'registered')
+                ->occupying()
                 ->count();
 
             if ($data['capacity'] < $registeredCount) {
@@ -141,10 +143,25 @@ public function update(Request $request, Event $event)
 
             $previousStatus = $lockedEvent->status;
 
+            // Đã phát sinh hoàn tiền thì vé cũ không còn đáng tin để mở lại
+            if ($previousStatus === 'cancelled' &&
+                $data['status'] !== 'cancelled' &&
+                Payment::whereIn('status', ['refund_required', 'refunded'])
+                    ->whereHas('registration', fn ($q) => $q->where('event_id', $lockedEvent->id))
+                    ->exists()) {
+                throw ValidationException::withMessages([
+                    'status' => 'Sự kiện đã hủy và phát sinh hoàn tiền nên không thể mở lại. Hãy tạo sự kiện mới.'
+                ]);
+            }
+
             $lockedEvent->update($data);
 
             $justCancelled = $previousStatus !== 'cancelled'
                 && $lockedEvent->status === 'cancelled';
+
+            if ($justCancelled && $lockedEvent->ends_at->isFuture()) {
+                $lockedEvent->registrations()->get()->each->releasePayments();
+            }
 
             // Đổi giờ bắt đầu thì cần nhắc lịch lại
             if ($lockedEvent->wasChanged('starts_at')) {
@@ -167,6 +184,9 @@ public function update(Request $request, Event $event)
 
     if ($justCancelled) {
         $this->notifyCancellation($event->refresh());
+    } else {
+        // Tăng sức chứa hoặc công bố lại thì đôn người chờ lên
+        app(WaitlistService::class)->promote($event->id);
     }
 
     return redirect()
@@ -214,7 +234,7 @@ public function destroy(Event $event)
         }
 
         $event->registrations()
-            ->where('status', 'registered')
+            ->whereIn('status', ['registered', 'pending_payment', 'waitlisted'])
             ->with('user')
             ->chunkById(100, function ($registrations) use ($event) {
                 foreach ($registrations as $registration) {
@@ -245,6 +265,20 @@ public function destroy(Event $event)
             ],
 
             'capacity' => ['required', 'integer', 'min:1'],
+
+            // 0 là miễn phí; giới hạn theo mức MoMo chấp nhận
+            'price' => [
+                'sometimes',
+                'required',
+                'integer',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $price = (int) $value;
+
+                    if ($price !== 0 && ($price < 10000 || $price > 50000000)) {
+                        $fail('Giá vé phải bằng 0 hoặc từ 10.000 đến 50.000.000 đồng.');
+                    }
+                },
+            ],
             'status' => [
                 'required',
                 Rule::in(['draft', 'published', 'cancelled']),

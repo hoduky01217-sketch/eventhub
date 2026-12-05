@@ -19,7 +19,7 @@
 
     <!-- Header / Navbar (Luma Glassmorphism) -->
     <header x-data="{ mobileMenuOpen: false, userDropdownOpen: false }"
-            class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/60 transition-all duration-200">
+            class="print:hidden sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/60 transition-all duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
 
@@ -47,6 +47,13 @@
                             <a href="{{ route('registrations.index') }}"
                                class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('registrations.*') ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">
                                 Sự kiện của tôi
+                            </a>
+                        @endif
+
+                        @if(Auth::user()->role === 'staff')
+                            <a href="{{ route('admin.checkin.index') }}"
+                               class="px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+                                Check-in
                             </a>
                         @endif
 
@@ -102,6 +109,12 @@
                                        class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium">
                                         <x-icons.tag class="w-4 h-4 text-slate-400" />
                                         Trang quản trị (Admin)
+                                    </a>
+                                @elseif(Auth::user()->role === 'staff')
+                                    <a href="{{ route('admin.checkin.index') }}"
+                                       class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium">
+                                        <x-icons.qr-code class="w-4 h-4 text-slate-400" />
+                                        Check-in sự kiện
                                     </a>
                                 @else
                                     <a href="{{ route('registrations.index') }}"
@@ -178,6 +191,13 @@
                     <a href="{{ route('registrations.index') }}"
                        class="block px-3 py-2.5 rounded-xl text-base font-semibold {{ request()->routeIs('registrations.*') ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50' }}">
                         Sự kiện của tôi
+                    </a>
+                @endif
+
+                @if(Auth::user()->role === 'staff')
+                    <a href="{{ route('admin.checkin.index') }}"
+                       class="block px-3 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-50">
+                        Check-in sự kiện
                     </a>
                 @endif
 
@@ -264,7 +284,7 @@
     </main>
 
     <!-- Modern Minimalist Footer (Luma Style) -->
-    <footer class="mt-20 border-t border-slate-200/80 bg-white">
+    <footer class="print:hidden mt-20 border-t border-slate-200/80 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
 

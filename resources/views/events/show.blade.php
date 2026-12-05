@@ -139,6 +139,10 @@
 
             </div>
 
+            @if($event->ends_at->isPast())
+                @include('events.partials.reviews')
+            @endif
+
         </div>
 
         <!-- Right Column: Registration Bento Card (4 cols, Sticky) -->
@@ -149,6 +153,11 @@
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Thông tin vé</span>
                     <h3 class="text-2xl font-black text-slate-900 mt-1">Đăng ký tham gia</h3>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-500">Giá vé</span>
+                    <span class="text-xl font-black text-slate-900">{{ $event->priceLabel() }}</span>
                 </div>
 
                 <!-- Capacity & Progress Meter -->
@@ -198,11 +207,72 @@
                         </a>
 
                     @else
-                        @if(Auth::user()->isAdmin())
+                        @if(Auth::user()->role !== 'user')
                             <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-700">
-                                <p class="font-bold text-slate-900 mb-1">Tài khoản Quản trị viên</p>
-                                Bạn đang đăng nhập bằng quyền Admin. Hãy sử dụng tài khoản User để thao tác đăng ký vé.
+                                <p class="font-bold text-slate-900 mb-1">Tài khoản {{ Auth::user()->roleLabel() }}</p>
+                                Hãy sử dụng tài khoản khách để đăng ký vé.
                             </div>
+                        @elseif($registration && $registration->status === 'pending_payment')
+                            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                                <p class="font-bold">Vé đang chờ thanh toán</p>
+                                <p class="text-xs mt-1">
+                                    {{ $registration->holdsSeat()
+                                        ? 'Chỗ của bạn được giữ đến ' . $registration->payment_expires_at->format('H:i d/m/Y') . '.'
+                                        : 'Đã quá hạn giữ chỗ. Bạn vẫn thanh toán được nếu còn chỗ và còn hạn đăng ký.' }}
+                                </p>
+                            </div>
+
+                            @if(now()->lessThan($event->starts_at))
+                                <form method="POST" action="{{ route('payments.pay', $registration) }}" class="space-y-3">
+                                    @csrf
+                                    @include('events.partials.pay-methods')
+                                    <button type="submit"
+                                            class="w-full py-3.5 px-5 rounded-2xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition">
+                                        Thanh toán {{ $event->priceLabel() }}
+                                    </button>
+                                </form>
+                            @endif
+
+                            <form method="POST" action="{{ route('payments.check', $registration) }}">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                                    Tôi đã trả tiền, kiểm tra lại
+                                </button>
+                            </form>
+
+                            @if(now()->lessThan($event->starts_at))
+                                <form method="POST"
+                                      action="{{ route('registrations.destroy', $registration) }}"
+                                      onsubmit="return confirm('Bỏ giữ chỗ cho sự kiện này?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-rose-600 hover:text-white border border-rose-200 hover:bg-rose-600 transition">
+                                        Hủy giữ chỗ
+                                    </button>
+                                </form>
+                            @endif
+                        @elseif($registration && $registration->status === 'waitlisted')
+                            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                                <p class="font-bold">Bạn đang ở danh sách chờ</p>
+                                <p class="text-xs mt-1">
+                                    Thứ tự của bạn: {{ $waitlistPosition }}. Chúng tôi sẽ gửi email khi bạn có chỗ.
+                                </p>
+                            </div>
+
+                            @if(now()->lessThan($event->starts_at))
+                                <form method="POST"
+                                      action="{{ route('registrations.destroy', $registration) }}"
+                                      onsubmit="return confirm('Bạn muốn rời danh sách chờ?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-rose-600 hover:text-white border border-rose-200 hover:bg-rose-600 transition">
+                                        Rời danh sách chờ
+                                    </button>
+                                </form>
+                            @endif
                         @elseif($registration && $registration->status === 'registered')
                             <!-- Đã đăng ký thành công -->
                             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
@@ -228,6 +298,15 @@
                                 <span>Xem vé QR</span>
                             </a>
 
+                            @if($event->ends_at->isFuture())
+                                <a href="{{ $event->googleCalendarUrl() }}"
+                                   target="_blank" rel="noopener"
+                                   class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                                    <x-icons.calendar class="w-4 h-4" />
+                                    <span>Thêm vào Google Calendar</span>
+                                </a>
+                            @endif
+
                             @if(!$registration->checked_in_at && now()->lessThan($event->starts_at))
                                 <form method="POST"
                                       action="{{ route('registrations.destroy', $registration) }}"
@@ -250,14 +329,28 @@
 
                         @elseif($canRegister)
                             <!-- Có thể đăng ký -->
-                            <form method="POST" action="{{ route('registrations.store', $event) }}">
+                            <form method="POST" action="{{ route('registrations.store', $event) }}" class="space-y-3">
                                 @csrf
+                                @if($event->isPaid())
+                                    @include('events.partials.pay-methods')
+                                @endif
                                 <button type="submit"
                                         class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl text-sm font-bold bg-gradient-to-r from-blue-600 to-blue-600 text-white hover:from-blue-700 hover:to-blue-700 shadow-md shadow-blue-500/20 active:scale-95 transition">
                                     <x-icons.ticket class="w-4 h-4" />
-                                    <span>{{ $registration ? 'Đăng ký lại tham gia' : 'Đăng ký tham gia ngay' }}</span>
+                                    <span>{{ $event->isPaid() ? 'Đăng ký và thanh toán' : ($registration ? 'Đăng ký lại tham gia' : 'Đăng ký tham gia ngay') }}</span>
                                 </button>
                             </form>
+                        @elseif($canJoinWaitlist)
+                            <form method="POST" action="{{ route('registrations.waitlist', $event) }}">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full py-3.5 px-5 rounded-2xl text-sm font-bold bg-slate-900 text-white hover:bg-blue-600 transition">
+                                    Vào danh sách chờ
+                                </button>
+                            </form>
+                            <p class="text-xs text-slate-500">
+                                Sự kiện đã hết chỗ. Khi có người hủy, người chờ lâu nhất sẽ được nhận vé.
+                            </p>
                         @else
                             <!-- Không thể đăng ký -->
                             <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">

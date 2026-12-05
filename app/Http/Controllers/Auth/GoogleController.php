@@ -14,9 +14,17 @@ use Throwable;
 class GoogleController extends Controller
 {
     // Chuyển người dùng sang trang đăng nhập của Google
-    public function redirect(): Response
+    public function redirect(Request $request): Response
     {
         $this->ensureConfigured();
+
+        // Phiên đăng nhập gắn với tên máy chủ: nếu đang mở bằng địa chỉ khác
+        // địa chỉ Google gọi về (vd localhost và 127.0.0.1) thì chuyển sang trước
+        $origin = $this->callbackOrigin();
+
+        if ($origin && $origin !== $request->getSchemeAndHttpHost()) {
+            return redirect()->away($origin . route('google.redirect', absolute: false));
+        }
 
         return Socialite::driver('google')->redirect();
     }
@@ -46,6 +54,19 @@ class GoogleController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    // Phần "http://máy-chủ:cổng" của địa chỉ callback đã cấu hình
+    private function callbackOrigin(): ?string
+    {
+        $parts = parse_url((string) config('services.google.redirect'));
+
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+
+        return $parts['scheme'] . '://' . $parts['host']
+            . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 
     private function ensureConfigured(): void

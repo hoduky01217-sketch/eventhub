@@ -44,6 +44,18 @@
             Check-in QR
         </x-nav-link>
 
+    @elseif(Auth::user()->canCheckIn())
+
+        <x-nav-link
+            :href="route('admin.checkin.index')"
+            :active="request()->routeIs('admin.checkin.*')">
+            Check-in QR
+        </x-nav-link>
+
+        <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
+            Xem sự kiện
+        </x-nav-link>
+
     @else
 
         <!-- Menu User -->
@@ -141,6 +153,18 @@
             :href="route('admin.checkin.index')"
             :active="request()->routeIs('admin.checkin.*')">
             Check-in QR
+        </x-responsive-nav-link>
+
+    @elseif(Auth::user()->canCheckIn())
+
+        <x-responsive-nav-link
+            :href="route('admin.checkin.index')"
+            :active="request()->routeIs('admin.checkin.*')">
+            Check-in QR
+        </x-responsive-nav-link>
+
+        <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
+            Xem sự kiện
         </x-responsive-nav-link>
 
     @else

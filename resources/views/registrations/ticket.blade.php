@@ -4,10 +4,10 @@
 
 @section('content')
 
-<div class="max-w-3xl mx-auto px-4 py-10">
+<div class="max-w-3xl mx-auto px-4 py-10 print:py-0" style="print-color-adjust: exact; -webkit-print-color-adjust: exact;">
 
     <a href="{{ route('registrations.index') }}"
-       class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 transition">
+       class="print:hidden inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 transition">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
@@ -109,7 +109,7 @@
 </p>
 
 <!-- Hiển thị mã vé khi không quét được QR -->
-                <details class="mt-5 text-left border border-slate-200 rounded-xl p-4">
+                <details class="print:hidden mt-5 text-left border border-slate-200 rounded-xl p-4">
                     <summary class="cursor-pointer text-sm font-semibold text-blue-600">
                         Không quét được QR? Hiển thị mã vé
                     </summary>
@@ -148,8 +148,20 @@
                 <button onclick="window.print()"
                         class="bg-blue-600 hover:bg-blue-700
                                text-white px-8 py-3 rounded-2xl font-bold shadow-md shadow-blue-500/20 transition cursor-pointer">
-                    In vé sự kiện
+                    In vé / Lưu PDF
                 </button>
+
+                @if($registration->event->status !== 'cancelled' && $registration->event->ends_at->isFuture())
+                    <a href="{{ $registration->event->googleCalendarUrl() }}"
+                       target="_blank" rel="noopener"
+                       class="inline-block ml-2 mt-3 px-6 py-3 rounded-2xl font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                        Thêm vào Google Calendar
+                    </a>
+                @endif
+
+                <p class="text-xs text-slate-400 mt-3">
+                    Muốn lưu PDF: bấm nút in rồi chọn máy in "Lưu dưới dạng PDF".
+                </p>
             </div>
 
         </div>

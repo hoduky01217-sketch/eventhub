@@ -50,8 +50,8 @@ class CheckInService
 
     private function ensureAdmin(User $admin): void
     {
-        if (!$admin->isAdmin()) {
-            abort(403, 'Chỉ Admin được check-in.');
+        if (!$admin->canCheckIn()) {
+            abort(403, 'Bạn không có quyền check-in.');
         }
     }
 
@@ -77,6 +77,18 @@ class CheckInService
             if ($token !== null && !hash_equals($registration->qr_token, $token)) {
                 throw ValidationException::withMessages([
                     'token' => 'Mã vé đã thay đổi hoặc không còn hợp lệ.',
+                ]);
+            }
+
+            if ($registration->status === 'pending_payment') {
+                throw ValidationException::withMessages([
+                    'token' => 'Vé này chưa được thanh toán.',
+                ]);
+            }
+
+            if ($registration->status === 'waitlisted') {
+                throw ValidationException::withMessages([
+                    'token' => 'Người này đang ở danh sách chờ, chưa có vé.',
                 ]);
             }
 

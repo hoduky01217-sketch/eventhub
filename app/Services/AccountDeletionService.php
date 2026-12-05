@@ -9,17 +9,26 @@ use Illuminate\Support\Str;
 
 class AccountDeletionService
 {
+    public function __construct(private WaitlistService $waitlist)
+    {
+    }
+
     // Xóa mềm: giữ lịch sử đăng ký, nhưng gỡ thông tin cá nhân
     public function delete(User $user): void
     {
-        DB::transaction(function () use ($user) {
+        $eventIds = DB::transaction(function () use ($user) {
 
             // Trả lại chỗ ở các sự kiện chưa kết thúc
-            Registration::where('user_id', $user->id)
-                ->where('status', 'registered')
+            $open = Registration::where('user_id', $user->id)
+                ->whereIn('status', ['registered', 'pending_payment', 'waitlisted'])
                 ->whereNull('checked_in_at')
-                ->whereHas('event', fn ($q) => $q->where('ends_at', '>', now()))
-                ->update([
+                ->whereHas('event', fn ($q) => $q->where('ends_at', '>', now()));
+
+            $eventIds = (clone $open)->pluck('event_id');
+
+            (clone $open)->get()->each->releasePayments();
+
+            $open->update([
                     'status' => 'cancelled',
                     'cancelled_at' => now(),
                 ]);
@@ -42,6 +51,12 @@ class AccountDeletionService
 
             $user->delete();
 
+            return $eventIds;
+
         }, 3);
+
+        foreach ($eventIds as $eventId) {
+            $this->waitlist->promote($eventId);
+        }
     }
 }

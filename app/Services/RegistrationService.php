@@ -13,12 +13,19 @@ use Illuminate\Validation\ValidationException;
 
 class RegistrationService
 {
+    public function __construct(private WaitlistService $waitlist)
+    {
+    }
+
     // Đăng ký tham gia sự kiện
     public function register(Event $event, User $user): Registration
     {
         if ($user->role !== 'user') {
             abort(403, 'Chỉ tài khoản User được đăng ký sự kiện.');
         }
+
+        // Chỗ đang trống thuộc về người chờ trước
+        $this->waitlist->promote($event);
 
         $registration = DB::transaction(function () use ($event, $user) {
 
@@ -34,6 +41,16 @@ class RegistrationService
                 throw ValidationException::withMessages([
                     'registration' => 'Sự kiện không còn mở đăng ký.'
                 ]);
+            }
+
+            // Chỗ đang giữ còn hạn: cho thanh toán tiếp, kể cả sau hạn đăng ký
+            $held = Registration::where('event_id', $event->id)
+                ->where('user_id', $user->id)
+                ->where('status', 'pending_payment')
+                ->first();
+
+            if ($held && $held->holdsSeat() && $event->starts_at->isFuture()) {
+                return $held;
             }
 
             // Kiểm tra hạn đăng ký và thời gian bắt đầu
@@ -57,9 +74,15 @@ class RegistrationService
                 ]);
             }
 
-            // Đếm lượt đăng ký còn hiệu lực
+            if ($registration && $registration->status === 'waitlisted') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Bạn đang ở danh sách chờ của sự kiện này.'
+                ]);
+            }
+
+            // Đếm các chỗ đã có người giữ
             $registeredCount = Registration::where('event_id', $event->id)
-                ->where('status', 'registered')
+                ->occupying()
                 ->count();
 
             if ($registeredCount >= $event->capacity) {
@@ -68,35 +91,37 @@ class RegistrationService
                 ]);
             }
 
-            // Tạo mã vé ngẫu nhiên cho giai đoạn QR Code
-            $token = Str::random(64);
+            // Sự kiện có phí: giữ chỗ trong thời gian ngắn để thanh toán
+            $paid = $event->isPaid();
 
-            if ($registration) {
-                // Đăng ký lại sau khi hủy
-                $registration->status = 'registered';
-                $registration->qr_token = $token;
-                $registration->registered_at = now();
-                $registration->cancelled_at = null;
-                $registration->checked_in_at = null;
-                $registration->checked_in_by = null;
-                $registration->reminder_sent_at = null;
-                $registration->save();
-            } else {
-                // Đăng ký lần đầu
-                $registration = Registration::create([
-                    'event_id' => $event->id,
-                    'user_id' => $user->id,
-                    'status' => 'registered',
-                    'qr_token' => $token,
-                    'registered_at' => now(),
-                ]);
-            }
+            $registration ??= new Registration([
+                'event_id' => $event->id,
+                'user_id' => $user->id,
+            ]);
+
+            // Tạo mới hoặc đăng ký lại sau khi hủy
+            $registration->forceFill([
+                'status' => $paid ? 'pending_payment' : 'registered',
+                'payment_expires_at' => $paid
+                    ? $event->starts_at->min(now()->addMinutes(config('eventhub.payment_hold_minutes')))
+                    : null,
+                // Mã vé ngẫu nhiên cho QR Code
+                'qr_token' => Str::random(64),
+                'registered_at' => now(),
+                'cancelled_at' => null,
+                'checked_in_at' => null,
+                'checked_in_by' => null,
+                'reminder_sent_at' => null,
+            ])->save();
 
             return $registration;
 
         }, 3);
 
-        $user->notify(new RegistrationConfirmed($registration));
+        // Vé có phí chỉ được xác nhận sau khi thanh toán
+        if ($registration->status === 'registered') {
+            $user->notify(new RegistrationConfirmed($registration));
+        }
 
         return $registration;
     }
@@ -118,7 +143,7 @@ class RegistrationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($registration->status !== 'registered') {
+            if ($registration->status === 'cancelled') {
                 throw ValidationException::withMessages([
                     'registration' => 'Đăng ký này đã được hủy trước đó.'
                 ]);
@@ -138,7 +163,9 @@ class RegistrationService
 
             $registration->status = 'cancelled';
             $registration->cancelled_at = now();
+            $registration->payment_expires_at = null;
             $registration->save();
+            $registration->releasePayments();
 
             return $registration;
 
@@ -147,6 +174,8 @@ class RegistrationService
         $registration->user->notify(
             new RegistrationCancelledByAdmin($registration->event)
         );
+
+        $this->waitlist->promote($registration->event_id);
     }
 
     // Hủy đăng ký tham gia
@@ -172,7 +201,7 @@ class RegistrationService
                 abort(403);
             }
 
-            if ($registration->status !== 'registered') {
+            if ($registration->status === 'cancelled') {
                 throw ValidationException::withMessages([
                     'registration' => 'Đăng ký này đã được hủy trước đó.'
                 ]);
@@ -192,8 +221,12 @@ class RegistrationService
 
             $registration->status = 'cancelled';
             $registration->cancelled_at = now();
+            $registration->payment_expires_at = null;
             $registration->save();
+            $registration->releasePayments();
 
         }, 3);
+
+        $this->waitlist->promote($registration->event_id);
     }
 }

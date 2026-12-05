@@ -32,6 +32,10 @@ class RegistrationController extends Controller
             'cancelled' => $event->registrations()
                 ->where('status', 'cancelled')
                 ->count(),
+
+            'waitlisted' => $event->registrations()
+                ->where('status', 'waitlisted')
+                ->count(),
         ];
 
         return view('admin.registrations.index', compact(
@@ -72,9 +76,7 @@ class RegistrationController extends Controller
                 $write([
                     $registration->user->name,
                     $registration->user->email,
-                    $registration->status === 'registered'
-                        ? 'Đã đăng ký'
-                        : 'Đã hủy',
+                    $registration->statusLabel(),
                     $registration->registered_at->format('d/m/Y H:i'),
                     $registration->checked_in_at?->format('d/m/Y H:i') ?? '',
                     $registration->checkedInBy?->name ?? '',
@@ -123,7 +125,7 @@ class RegistrationController extends Controller
 
         $status = $request->query('status');
 
-        if (in_array($status, ['registered', 'cancelled'], true)) {
+        if (array_key_exists((string) $status, Registration::STATUSES)) {
             $query->where('status', $status);
         }
 

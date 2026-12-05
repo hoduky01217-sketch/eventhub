@@ -20,7 +20,7 @@ class GoogleLoginTest extends TestCase
         config([
             'services.google.client_id' => 'test-id',
             'services.google.client_secret' => 'test-secret',
-            'services.google.redirect' => 'http://localhost/auth/google/callback',
+            'services.google.redirect' => route('google.callback'),
         ]);
     }
 
@@ -41,6 +41,19 @@ class GoogleLoginTest extends TestCase
             'https://accounts.google.com/',
             $response->headers->get('Location')
         );
+    }
+
+    public function test_switches_to_the_callback_host_before_calling_google(): void
+    {
+        config(['services.google.redirect' => 'http://127.0.0.1:8000/auth/google/callback']);
+
+        $this->get('http://localhost:8000/auth/google/redirect')
+            ->assertRedirect('http://127.0.0.1:8000/auth/google/redirect');
+
+        $location = $this->get('http://127.0.0.1:8000/auth/google/redirect')
+            ->headers->get('Location');
+
+        $this->assertStringStartsWith('https://accounts.google.com/', $location);
     }
 
     public function test_button_and_routes_are_off_without_credentials(): void

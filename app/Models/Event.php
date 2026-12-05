@@ -19,6 +19,7 @@ class Event extends Model
         'ends_at',
         'registration_deadline',
         'capacity',
+        'price',
         'status',
     ];
 
@@ -29,6 +30,7 @@ class Event extends Model
             'ends_at' => 'datetime',
             'registration_deadline' => 'datetime',
             'capacity' => 'integer',
+            'price' => 'integer',
         ];
     }
 
@@ -42,6 +44,51 @@ class Event extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->price > 0;
+    }
+
+    public function priceLabel(): string
+    {
+        return $this->isPaid()
+            ? number_format($this->price, 0, ',', '.') . ' ₫'
+            : 'Miễn phí';
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    // Chỉ người đã check-in được đánh giá, sau khi sự kiện kết thúc
+    public function canBeReviewedBy(?User $user): bool
+    {
+        return $user !== null
+            && $user->role === 'user'
+            && $this->status === 'published'
+            && $this->ends_at->isPast()
+            && $this->registrations()
+                ->where('user_id', $user->id)
+                ->where('status', 'registered')
+                ->whereNotNull('checked_in_at')
+                ->exists();
+    }
+
+    // Liên kết mở biểu mẫu tạo lịch của Google
+    public function googleCalendarUrl(): string
+    {
+        $format = fn ($date) => $date->copy()->utc()->format('Ymd\THis\Z');
+
+        return 'https://calendar.google.com/calendar/render?' . http_build_query([
+            'action' => 'TEMPLATE',
+            'text' => $this->title,
+            'dates' => $format($this->starts_at) . '/' . $format($this->ends_at),
+            'location' => $this->location,
+            'details' => route('events.show', $this->slug),
+        ]);
     }
 
     // Danh sách đăng ký

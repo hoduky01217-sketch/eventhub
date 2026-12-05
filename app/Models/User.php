@@ -13,6 +13,12 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable, SoftDeletes;
 
+    public const ROLES = [
+        'user' => 'Khách',
+        'staff' => 'Nhân viên check-in',
+        'admin' => 'Quản trị viên',
+    ];
+
     // Các trường cho phép gán dữ liệu hàng loạt
     protected $fillable = [
         'name',
@@ -31,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'blocked_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -39,6 +46,26 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function canCheckIn(): bool
+    {
+        return in_array($this->role, ['admin', 'staff'], true);
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null;
+    }
+
+    public function roleLabel(): string
+    {
+        return self::ROLES[$this->role] ?? $this->role;
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 
     // Các sự kiện do tài khoản tạo

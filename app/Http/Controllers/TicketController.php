@@ -22,6 +22,18 @@ class TicketController extends Controller
             'Bạn không có quyền xem vé này.'
         );
 
+        if ($registration->status === 'pending_payment') {
+            return redirect()
+                ->route('registrations.index')
+                ->with('error', 'Vé chưa được thanh toán.');
+        }
+
+        if ($registration->status === 'waitlisted') {
+            return redirect()
+                ->route('registrations.index')
+                ->with('error', 'Bạn đang ở danh sách chờ nên chưa có vé.');
+        }
+
         // Vé bị hủy không thể sử dụng
         if ($registration->status !== 'registered') {
             return redirect()

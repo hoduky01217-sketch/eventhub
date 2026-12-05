@@ -45,13 +45,45 @@ class CheckInController extends Controller
             ->limit(10)
             ->get();
 
+        // Tìm người tham gia của sự kiện đang soát để check-in thủ công
+        $keyword = trim((string) $request->query('q'));
+
+        $matches = $selectedEvent && mb_strlen($keyword) >= 2
+            ? $selectedEvent->registrations()
+                ->with('user')
+                ->where('status', 'registered')
+                ->whereHas('user', fn ($user) => $user->where(
+                    fn ($q) => $q
+                        ->where('name', 'like', "%{$keyword}%")
+                        ->orWhere('email', 'like', "%{$keyword}%")
+                ))
+                ->limit(20)
+                ->get()
+            : null;
+
         return view('admin.checkin.index', compact(
+            'matches',
             'events',
             'selectedEvent',
             'registeredCount',
             'checkedInCount',
             'recentCheckIns'
         ));
+    }
+
+    // Check-in thủ công từ kết quả tìm kiếm
+    public function manual(
+        Request $request,
+        Event $event,
+        Registration $registration,
+        CheckInService $service
+    ) {
+        $service->checkInManually($registration, $request->user());
+
+        return back()->with(
+            'success',
+            'Đã check-in cho ' . $registration->user->name . '.'
+        );
     }
 
     // Xác nhận check-in

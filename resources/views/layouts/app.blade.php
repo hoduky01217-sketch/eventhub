@@ -79,6 +79,18 @@
                                         <x-icons.tag class="w-4 h-4 {{ request()->routeIs('admin.categories.*') ? 'text-blue-600' : 'text-slate-400' }}" />
                                         <span>Quản lý chuyên mục</span>
                                     </a>
+
+                                    <a href="{{ route('admin.users.index') }}"
+                                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ request()->routeIs('admin.users.*') ? 'bg-blue-50 text-blue-700 font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                        <x-icons.users class="w-4 h-4 {{ request()->routeIs('admin.users.*') ? 'text-blue-600' : 'text-slate-400' }}" />
+                                        <span>Người dùng</span>
+                                    </a>
+
+                                    <a href="{{ route('admin.payments.index') }}"
+                                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition {{ request()->routeIs('admin.payments.*') ? 'bg-blue-50 text-blue-700 font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                        <x-icons.ticket class="w-4 h-4 {{ request()->routeIs('admin.payments.*') ? 'text-blue-600' : 'text-slate-400' }}" />
+                                        <span>Thanh toán</span>
+                                    </a>
                                 </nav>
                             </div>
 

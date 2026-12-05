@@ -13,6 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
     $middleware->alias([
         'admin' => \App\Http\Middleware\EnsureAdmin::class,
+        'checkin' => \App\Http\Middleware\EnsureCanCheckIn::class,
+    ]);
+    // MoMo gọi từ máy chủ nên không có CSRF token
+    $middleware->validateCsrfTokens(except: ['payments/momo/ipn']);
+    $middleware->web(append: [
+        \App\Http\Middleware\EnsureNotBlocked::class,
     ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
