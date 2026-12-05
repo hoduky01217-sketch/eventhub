@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 body: JSON.stringify({
                     token: cleanedToken,
+                    event_id: form.dataset.eventId || null,
                 }),
             });
 

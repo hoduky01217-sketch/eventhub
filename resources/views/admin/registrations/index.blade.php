@@ -19,6 +19,20 @@
                 ← Quay lại quản lý sự kiện
             </a>
 
+            @if(session('success'))
+                <div class="bg-green-100 text-green-700 p-3 rounded mt-4">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="bg-red-100 text-red-700 p-3 rounded mt-4">
+                    @foreach($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Thống kê -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 mb-7">
 
@@ -54,7 +68,13 @@
                         Danh sách người tham gia
                     </h3>
 
-                    <form method="GET">
+                    <form method="GET" class="flex flex-wrap gap-3">
+                        <input type="text"
+                               name="q"
+                               value="{{ request('q') }}"
+                               placeholder="Tìm tên hoặc email..."
+                               class="rounded-lg border-slate-300 text-sm">
+
                         <select name="status"
                                 onchange="this.form.submit()"
                                 class="rounded-lg border-slate-300 text-sm">
@@ -71,6 +91,16 @@
                                 Đã hủy
                             </option>
                         </select>
+
+                        <button type="submit"
+                                class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm">
+                            Tìm
+                        </button>
+
+                        <a href="{{ route('admin.events.registrations.export', ['event' => $event] + request()->only('q', 'status')) }}"
+                           class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                            Xuất CSV
+                        </a>
                     </form>
                 </div>
 
@@ -83,6 +113,7 @@
                                 <th class="p-3 text-left">Ngày đăng ký</th>
                                 <th class="p-3 text-left">Trạng thái</th>
                                 <th class="p-3 text-left">Check-in</th>
+                                <th class="p-3 text-left">Thao tác</th>
                             </tr>
                         </thead>
 
@@ -125,12 +156,41 @@
                                             </span>
                                         @endif
                                     </td>
+
+                                    <td class="p-3">
+                                        @if($registration->status === 'registered' && !$registration->checked_in_at && $event->ends_at->isFuture())
+                                            <div class="flex gap-3">
+                                                @if($event->status === 'published')
+                                                    <form method="POST"
+                                                          action="{{ route('admin.events.registrations.check-in', [$event, $registration]) }}"
+                                                          onsubmit="return confirm('Xác nhận check-in cho người này?')">
+                                                        @csrf
+                                                        <button type="submit" class="text-blue-600 hover:underline">
+                                                            Check-in
+                                                        </button>
+                                                    </form>
+                                                @endif
+
+                                                <form method="POST"
+                                                      action="{{ route('admin.events.registrations.cancel', [$event, $registration]) }}"
+                                                      onsubmit="return confirm('Hủy vé của người này? Họ sẽ nhận email thông báo.')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-rose-600 hover:underline">
+                                                        Hủy vé
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <span class="text-slate-400">—</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5"
+                                    <td colspan="6"
                                         class="p-8 text-center text-slate-500">
-                                        Chưa có người tham gia.
+                                        {{ request()->filled('q') || request()->filled('status') ? 'Không tìm thấy kết quả phù hợp.' : 'Chưa có người tham gia.' }}
                                     </td>
                                 </tr>
                             @endforelse

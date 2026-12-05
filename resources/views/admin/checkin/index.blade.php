@@ -9,6 +9,56 @@
     <div class="py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
 
+            <!-- Chọn sự kiện đang soát vé -->
+            <div class="bg-white rounded-2xl shadow p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <form method="GET" action="{{ route('admin.checkin.index') }}">
+                        <label for="event-select" class="block font-bold mb-2">
+                            Sự kiện đang soát vé
+                        </label>
+                        <select id="event-select"
+                                name="event_id"
+                                onchange="this.form.submit()"
+                                class="w-full rounded-lg border-gray-300">
+                            <option value="">Tất cả sự kiện</option>
+                            @foreach($events as $event)
+                                <option value="{{ $event->id }}"
+                                    @selected($selectedEvent?->id === $event->id)>
+                                    {{ $event->title }} ({{ $event->starts_at->format('d/m/Y H:i') }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+
+                    @if($selectedEvent)
+                        <form method="GET"
+                              action="{{ route('admin.events.registrations', $selectedEvent) }}">
+                            <label for="participant-search" class="block font-bold mb-2">
+                                Không có mã QR? Tìm theo tên hoặc email
+                            </label>
+                            <div class="flex gap-3">
+                                <input type="text"
+                                       id="participant-search"
+                                       name="q"
+                                       required
+                                       class="flex-1 rounded-lg border-gray-300">
+                                <button type="submit"
+                                        class="bg-gray-800 text-white px-5 py-2 rounded-lg">
+                                    Tìm
+                                </button>
+                            </div>
+                        </form>
+                    @else
+                        <p class="text-sm text-gray-500 self-center">
+                            Chọn một sự kiện để chỉ nhận vé của sự kiện đó và
+                            check-in thủ công theo tên hoặc email.
+                        </p>
+                    @endif
+
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 <!-- Khu vực quét QR -->
@@ -61,7 +111,8 @@
                         </h4>
 
                         <form id="checkin-form"
-                              data-url="{{ route('admin.checkin.store') }}">
+                              data-url="{{ route('admin.checkin.store') }}"
+                              data-event-id="{{ $selectedEvent?->id }}">
 
                             <label for="token-input"
                                    class="block text-sm text-gray-600 mb-2">
@@ -96,12 +147,15 @@
 
                     <div class="bg-green-50 rounded-xl p-5 text-center">
                         <p class="text-sm text-green-700">
-                            Tổng lượt đã check-in
+                            {{ $selectedEvent ? 'Đã check-in' : 'Tổng lượt đã check-in' }}
                         </p>
 
                         <p class="text-4xl font-extrabold
                                   text-green-700 mt-2">
                             {{ $checkedInCount }}
+                        </p>
+                        <p class="text-sm text-green-700 mt-1">
+                            trên {{ $registeredCount }} vé còn hiệu lực
                         </p>
                     </div>
 

@@ -79,7 +79,11 @@
                                 {{ $event->category->name }}
                             </span>
 
-                            @if($registration->status === 'registered')
+                            @if($registration->status === 'registered' && $event->status === 'cancelled')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                    Sự kiện đã bị hủy
+                                </span>
+                            @elseif($registration->status === 'registered')
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     Đã đăng ký
@@ -126,7 +130,7 @@
                 <!-- Right: Actions -->
                 <div class="w-full md:w-auto flex flex-row md:flex-col gap-2 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
 
-                    @if($registration->status === 'registered')
+                    @if($registration->status === 'registered' && $event->status !== 'cancelled')
                         <a href="{{ route('tickets.show', $registration) }}"
                            class="flex-1 md:flex-none text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
                             Xem vé QR
@@ -146,6 +150,7 @@
 
                     @if(
                         $registration->status === 'registered' &&
+                        $event->status !== 'cancelled' &&
                         !$registration->checked_in_at &&
                         now()->lessThan($event->starts_at)
                     )

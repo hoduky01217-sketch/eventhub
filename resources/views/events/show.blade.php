@@ -174,6 +174,14 @@
                     </div>
                 </div>
 
+                @if($errors->any())
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+                        @foreach($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
+
                 <!-- Action Button Area -->
                 <div class="space-y-3 pt-2">
 

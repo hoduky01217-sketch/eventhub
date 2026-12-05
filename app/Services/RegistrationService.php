@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Notifications\RegistrationCancelledByAdmin;
+use App\Notifications\RegistrationConfirmed;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -12,13 +14,13 @@ use Illuminate\Validation\ValidationException;
 class RegistrationService
 {
     // Đăng ký tham gia sự kiện
-    public function register(Event $event, User $user): void
+    public function register(Event $event, User $user): Registration
     {
         if ($user->role !== 'user') {
             abort(403, 'Chỉ tài khoản User được đăng ký sự kiện.');
         }
 
-        DB::transaction(function () use ($event, $user) {
+        $registration = DB::transaction(function () use ($event, $user) {
 
             // Khóa sự kiện để xử lý tuần tự các lượt đăng ký
             $event = Event::whereKey($event->id)
@@ -77,10 +79,11 @@ class RegistrationService
                 $registration->cancelled_at = null;
                 $registration->checked_in_at = null;
                 $registration->checked_in_by = null;
+                $registration->reminder_sent_at = null;
                 $registration->save();
             } else {
                 // Đăng ký lần đầu
-                Registration::create([
+                $registration = Registration::create([
                     'event_id' => $event->id,
                     'user_id' => $user->id,
                     'status' => 'registered',
@@ -89,7 +92,61 @@ class RegistrationService
                 ]);
             }
 
+            return $registration;
+
         }, 3);
+
+        $user->notify(new RegistrationConfirmed($registration));
+
+        return $registration;
+    }
+
+    // Admin hủy vé thay người tham gia
+    public function cancelByAdmin(Registration $registration, User $admin): void
+    {
+        if (!$admin->isAdmin()) {
+            abort(403, 'Chỉ Admin được hủy vé của người khác.');
+        }
+
+        $registration = DB::transaction(function () use ($registration) {
+
+            $event = Event::whereKey($registration->event_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $registration = Registration::whereKey($registration->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($registration->status !== 'registered') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Đăng ký này đã được hủy trước đó.'
+                ]);
+            }
+
+            if ($registration->checked_in_at !== null) {
+                throw ValidationException::withMessages([
+                    'registration' => 'Người này đã check-in nên không thể hủy vé.'
+                ]);
+            }
+
+            if (now()->greaterThan($event->ends_at)) {
+                throw ValidationException::withMessages([
+                    'registration' => 'Sự kiện đã kết thúc, không thể hủy vé.'
+                ]);
+            }
+
+            $registration->status = 'cancelled';
+            $registration->cancelled_at = now();
+            $registration->save();
+
+            return $registration;
+
+        }, 3);
+
+        $registration->user->notify(
+            new RegistrationCancelledByAdmin($registration->event)
+        );
     }
 
     // Hủy đăng ký tham gia

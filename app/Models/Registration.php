@@ -25,6 +25,7 @@ class Registration extends Model
             'registered_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'checked_in_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
         ];
     }
 
@@ -37,12 +38,13 @@ class Registration extends Model
     // Người đăng ký
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        // Vẫn hiển thị lịch sử của tài khoản đã xóa
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     // Admin xác nhận check-in
     public function checkedInBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'checked_in_by');
+        return $this->belongsTo(User::class, 'checked_in_by')->withTrashed();
     }
 }

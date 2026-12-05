@@ -36,6 +36,11 @@ class RegistrationController extends Controller
     ) {
         abort_if($request->user()->role !== 'user', 403);
 
+        if (config('eventhub.require_verified_email') &&
+            !$request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         $service->register($event, $request->user());
 
         return redirect()

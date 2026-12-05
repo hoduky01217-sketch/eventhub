@@ -130,4 +130,6 @@
 
     </form>
 
+    <x-google-login />
+
 </x-guest-layout>

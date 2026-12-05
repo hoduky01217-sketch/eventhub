@@ -9,6 +9,13 @@
         </p>
     </header>
 
+    @if(auth()->user()->google_id)
+        <p class="mt-3 text-sm text-gray-600">
+            Tài khoản của bạn đã liên kết Google. Nếu chưa từng đặt mật khẩu, hãy
+            đăng xuất rồi chọn "Quên mật khẩu?" ở trang đăng nhập để tạo mật khẩu.
+        </p>
+    @endif
+
     <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
         @csrf
         @method('put')

@@ -81,6 +81,19 @@ Route::middleware(['auth', 'admin'])
         Route::get('/events/{event}/registrations', [
             AdminRegistrationController::class, 'index'
         ])->name('events.registrations');
+
+        Route::get('/events/{event}/registrations/export', [
+            AdminRegistrationController::class, 'export'
+        ])->name('events.registrations.export');
+
+        // scopeBindings: vé phải thuộc đúng sự kiện trên URL
+        Route::post('/events/{event}/registrations/{registration}/check-in', [
+            AdminRegistrationController::class, 'checkIn'
+        ])->scopeBindings()->name('events.registrations.check-in');
+
+        Route::delete('/events/{event}/registrations/{registration}', [
+            AdminRegistrationController::class, 'cancel'
+        ])->scopeBindings()->name('events.registrations.cancel');
         
     });
 

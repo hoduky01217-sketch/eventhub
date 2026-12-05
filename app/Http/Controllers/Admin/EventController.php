@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Event;
+use App\Notifications\EventCancelled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -119,8 +120,10 @@ public function update(Request $request, Event $event)
         $data['cover_image'] = $newImage;
     }
 
+    $justCancelled = false;
+
     try {
-        DB::transaction(function () use ($event, $data) {
+        DB::transaction(function () use ($event, $data, &$justCancelled) {
 
             $lockedEvent = Event::whereKey($event->id)
                 ->lockForUpdate()
@@ -136,7 +139,18 @@ public function update(Request $request, Event $event)
                 ]);
             }
 
+            $previousStatus = $lockedEvent->status;
+
             $lockedEvent->update($data);
+
+            $justCancelled = $previousStatus !== 'cancelled'
+                && $lockedEvent->status === 'cancelled';
+
+            // Đổi giờ bắt đầu thì cần nhắc lịch lại
+            if ($lockedEvent->wasChanged('starts_at')) {
+                $lockedEvent->registrations()
+                    ->update(['reminder_sent_at' => null]);
+            }
 
         }, 3);
     } catch (\Throwable $e) {
@@ -149,6 +163,10 @@ public function update(Request $request, Event $event)
 
     if ($newImage && $oldImage) {
         Storage::disk('public')->delete($oldImage);
+    }
+
+    if ($justCancelled) {
+        $this->notifyCancellation($event->refresh());
     }
 
     return redirect()
@@ -187,6 +205,23 @@ public function destroy(Event $event)
     return back()->with('success', 'Xóa sự kiện thành công!');
 }
 
+
+    // Báo cho người còn vé khi sự kiện bị hủy
+    private function notifyCancellation(Event $event): void
+    {
+        if ($event->ends_at->isPast()) {
+            return;
+        }
+
+        $event->registrations()
+            ->where('status', 'registered')
+            ->with('user')
+            ->chunkById(100, function ($registrations) use ($event) {
+                foreach ($registrations as $registration) {
+                    $registration->user->notify(new EventCancelled($event));
+                }
+            });
+    }
 
     // Kiểm tra dữ liệu form
     private function validateData(Request $request): array

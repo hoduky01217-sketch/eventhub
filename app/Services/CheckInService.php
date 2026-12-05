@@ -10,11 +10,10 @@ use Illuminate\Validation\ValidationException;
 
 class CheckInService
 {
-    public function checkIn(string $token, User $admin): Registration
+    // Check-in bằng mã QR. $eventId: chỉ nhận vé của sự kiện đang soát
+    public function checkIn(string $token, User $admin, ?int $eventId = null): Registration
     {
-        if (!$admin->isAdmin()) {
-            abort(403, 'Chỉ Admin được check-in.');
-        }
+        $this->ensureAdmin($admin);
 
         // Mã vé phải có đúng định dạng
         if (!preg_match('/\A[A-Za-z0-9]{64}\z/D', $token)) {
@@ -23,17 +22,46 @@ class CheckInService
             ]);
         }
 
-        return DB::transaction(function () use ($token, $admin) {
+        // Tìm đăng ký theo mã QR
+        $candidate = Registration::where('qr_token', $token)->first();
 
-            // Tìm đăng ký theo mã QR
-            $candidate = Registration::where('qr_token', $token)
-                ->first();
+        if (!$candidate) {
+            throw ValidationException::withMessages([
+                'token' => 'Không tìm thấy vé trong hệ thống.',
+            ]);
+        }
 
-            if (!$candidate) {
-                throw ValidationException::withMessages([
-                    'token' => 'Không tìm thấy vé trong hệ thống.',
-                ]);
-            }
+        if ($eventId !== null && (int) $candidate->event_id !== $eventId) {
+            throw ValidationException::withMessages([
+                'token' => 'Vé này thuộc sự kiện khác: ' . $candidate->event->title,
+            ]);
+        }
+
+        return $this->confirm($candidate, $admin, $token);
+    }
+
+    // Check-in thủ công từ danh sách người tham gia
+    public function checkInManually(Registration $registration, User $admin): Registration
+    {
+        $this->ensureAdmin($admin);
+
+        return $this->confirm($registration, $admin);
+    }
+
+    private function ensureAdmin(User $admin): void
+    {
+        if (!$admin->isAdmin()) {
+            abort(403, 'Chỉ Admin được check-in.');
+        }
+    }
+
+    // Kiểm tra điều kiện và ghi nhận check-in
+    private function confirm(
+        Registration $candidate,
+        User $admin,
+        ?string $token = null
+    ): Registration {
+        return DB::transaction(function () use ($candidate, $token, $admin) {
 
             // Khóa sự kiện trước, đồng bộ với RegistrationService
             $event = Event::whereKey($candidate->event_id)
@@ -46,7 +74,7 @@ class CheckInService
                 ->firstOrFail();
 
             // Kiểm tra lại token sau khi lấy khóa
-            if (!hash_equals($registration->qr_token, $token)) {
+            if ($token !== null && !hash_equals($registration->qr_token, $token)) {
                 throw ValidationException::withMessages([
                     'token' => 'Mã vé đã thay đổi hoặc không còn hợp lệ.',
                 ]);
