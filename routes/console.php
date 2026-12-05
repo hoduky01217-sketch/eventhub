@@ -13,7 +13,7 @@ Schedule::command('events:send-reminders')
     ->hourly()
     ->withoutOverlapping();
 
-// Đối chiếu giao dịch MoMo và thu hồi chỗ quá hạn
+// Đối chiếu giao dịch VNPay và thu hồi chỗ quá hạn
 Schedule::command('payments:expire')
     ->everyFiveMinutes()
     ->withoutOverlapping();

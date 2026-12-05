@@ -145,16 +145,16 @@ Route::middleware(['auth', 'checkin'])
 
     });
 
-// MoMo chuyển người dùng về và gọi thông báo kết quả
-Route::get('/payments/momo/return', [
-    PaymentController::class, 'momoReturn'
+// VNPay chuyển người dùng về và gọi IPN thông báo kết quả
+Route::get('/payments/vnpay/return', [
+    PaymentController::class, 'vnpayReturn'
 ])->middleware('throttle:30,1')
-  ->name('payments.momo.return');
+  ->name('payments.vnpay.return');
 
-Route::post('/payments/momo/ipn', [
-    PaymentController::class, 'momoIpn'
+Route::get('/payments/vnpay/ipn', [
+    PaymentController::class, 'vnpayIpn'
 ])->middleware('throttle:60,1')
-  ->name('payments.momo.ipn');
+  ->name('payments.vnpay.ipn');
 
 // Chi tiết sự kiện, không yêu cầu đăng nhập
 Route::get('/events/{event:slug}', [
@@ -209,9 +209,9 @@ Route::middleware('auth')->group(function () {
 
 });
 
-// Phục vụ file upload trong storage/app/public khi host (như InfinityFree) không hỗ trợ symlink public/storage
-Route::get('/storage/{path}', function (string $path) {
-    $base = realpath(storage_path('app/public'));
+// Phục vụ ảnh sự kiện trong storage/app/public/events khi host (như InfinityFree) không hỗ trợ symlink public/storage
+Route::get('/storage/events/{path}', function (string $path) {
+    $base = realpath(storage_path('app/public/events'));
     $target = $base ? realpath($base . DIRECTORY_SEPARATOR . $path) : false;
 
     abort_unless(

@@ -30,7 +30,7 @@ class PaymentController extends Controller
         return view('admin.payments.index', compact('payments', 'summary'));
     }
 
-    // Đánh dấu đã hoàn tiền thủ công (việc chuyển tiền làm bên MoMo)
+    // Đánh dấu đã hoàn tiền thủ công (việc chuyển tiền làm bên VNPay)
     public function refunded(Payment $payment)
     {
         abort_unless($payment->status === 'refund_required', 422);

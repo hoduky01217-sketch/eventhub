@@ -23,12 +23,12 @@ return [
         ),
     ],
 
-    // Mặc định là môi trường thử nghiệm của MoMo
-    'momo' => [
-        'endpoint' => env('MOMO_ENDPOINT', 'https://test-payment.momo.vn'),
-        'partner_code' => env('MOMO_PARTNER_CODE'),
-        'access_key' => env('MOMO_ACCESS_KEY'),
-        'secret_key' => env('MOMO_SECRET_KEY'),
+    // Mặc định là môi trường thử nghiệm (Sandbox) của VNPay
+    'vnpay' => [
+        'url' => env('VNPAY_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
+        'query_url' => env('VNPAY_QUERY_URL', 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction'),
+        'tmn_code' => env('VNPAY_TMN_CODE'),
+        'hash_secret' => env('VNPAY_HASH_SECRET'),
     ],
 
     'postmark' => [

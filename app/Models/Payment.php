@@ -21,7 +21,7 @@ class Payment extends Model
     public const SETTLED = ['paid', 'refund_required', 'refunded'];
 
     public const METHODS = [
-        'captureWallet' => 'Ví MoMo',
+        'vnpay' => 'VNPay',
     ];
 
     protected $fillable = [

@@ -40,7 +40,7 @@
                                     {{ app()->getLocale() === 'en' ? 'Your event pass, ready in seconds.' : 'Vé sự kiện trên tay, sẵn sàng tham dự.' }}
                                 </h2>
                                 <p class="small text-secondary lh-base mb-4">
-                                    {{ __('Nền tảng đặt vé sự kiện, hội thảo, workshop và lễ hội âm nhạc. Thanh toán trực tuyến qua MoMo và check-in bằng mã QR.') }}
+                                    {{ __('Nền tảng đặt vé sự kiện, hội thảo, workshop và lễ hội âm nhạc. Thanh toán trực tuyến qua VNPay và check-in bằng mã QR.') }}
                                 </p>
 
                                 <ul class="list-unstyled border-top border-secondary border-opacity-25 pt-3 d-flex flex-column gap-2 small">
@@ -54,7 +54,7 @@
                                     </li>
                                     <li class="d-flex justify-content-between">
                                         <span class="text-light">{{ app()->getLocale() === 'en' ? 'Instant Checkout' : 'Thanh toán trực tuyến' }}</span>
-                                        <span class="text-secondary">MoMo</span>
+                                        <span class="text-secondary">VNPay</span>
                                     </li>
                                 </ul>
                             </div>

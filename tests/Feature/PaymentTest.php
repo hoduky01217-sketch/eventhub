@@ -20,36 +20,40 @@ class PaymentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAY_URL = 'https://test-payment.momo.vn/v2/gateway/pay?t=abc';
+    private const VNPAY_URL = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
+    private const HASH_SECRET = 'secret-vnpay-test';
 
-    // Kết quả MoMo giả lập khi truy vấn
-    private int $queryCode = 1000;
+    // Kết quả VNPay QueryDR giả lập khi truy vấn
+    private string $queryResponseCode = '91';
+    private string $queryTransactionStatus = '01';
     private ?int $queryAmount = null;
-    private bool $createDown = false;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['services.momo' => [
-            'endpoint' => 'https://test-payment.momo.vn',
-            'partner_code' => 'MOMO',
-            'access_key' => 'access',
-            'secret_key' => 'secret',
+        config(['services.vnpay' => [
+            'url' => self::VNPAY_URL,
+            'query_url' => 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction',
+            'tmn_code' => 'EVENTHUB',
+            'hash_secret' => self::HASH_SECRET,
         ]]);
 
         Notification::fake();
 
         Http::fake([
-            '*/v2/gateway/api/create' => fn () => $this->createDown
-                ? Http::response('loi', 500)
-                : Http::response(['resultCode' => 0, 'payUrl' => self::PAY_URL]),
-            '*/v2/gateway/api/query' => fn (HttpRequest $request) => Http::response([
-                'resultCode' => $this->queryCode,
-                'amount' => $this->queryAmount ?? Payment::where('order_id', $request['orderId'])->value('amount'),
-                'transId' => 123456,
-                'message' => 'x',
-            ]),
+            '*/merchant_webapi/api/transaction' => function (HttpRequest $request) {
+                $amount = $this->queryAmount
+                    ?? (int) Payment::where('order_id', $request['vnp_TxnRef'])->value('amount');
+
+                return Http::response([
+                    'vnp_ResponseCode' => $this->queryResponseCode,
+                    'vnp_TransactionStatus' => $this->queryTransactionStatus,
+                    'vnp_Amount' => $amount * 100,
+                    'vnp_TransactionNo' => '123456',
+                    'vnp_Message' => 'x',
+                ]);
+            },
         ]);
     }
 
@@ -89,38 +93,74 @@ class PaymentTest extends TestCase
     {
         $user ??= $this->makeUser();
 
-        $this->actingAs($user)
-            ->post(route('registrations.store', $event), ['method' => 'captureWallet'])
-            ->assertRedirect(self::PAY_URL);
+        $response = $this->actingAs($user)
+            ->post(route('registrations.store', $event), ['method' => 'vnpay']);
+
+        $response->assertRedirect();
+        $this->assertStringStartsWith(self::VNPAY_URL . '?', $response->headers->get('Location'));
 
         $registration = Registration::where('user_id', $user->id)->where('event_id', $event->id)->firstOrFail();
 
-        return [$registration, $registration->payments()->latest('id')->firstOrFail(), $user];
+        return [$registration, $registration->payments()->latest('id')->firstOrFail(), $user, $response->headers->get('Location')];
     }
 
-    private function comeBack(Payment $payment, array $extra = [])
+    private function signReturn(Payment $payment, array $overrides = []): array
     {
-        return $this->get(route('payments.momo.return', ['orderId' => $payment->order_id] + $extra));
+        $params = array_merge([
+            'vnp_TmnCode' => 'EVENTHUB',
+            'vnp_Amount' => $payment->amount * 100,
+            'vnp_BankCode' => 'NCB',
+            'vnp_OrderInfo' => 'EventHub',
+            'vnp_PayDate' => now('Asia/Ho_Chi_Minh')->format('YmdHis'),
+            'vnp_ResponseCode' => '00',
+            'vnp_TransactionStatus' => '00',
+            'vnp_TransactionNo' => '123456',
+            'vnp_TxnRef' => $payment->order_id,
+        ], $overrides);
+
+        ksort($params);
+
+        $parts = [];
+        foreach ($params as $key => $value) {
+            $parts[] = urlencode((string) $key) . '=' . urlencode((string) $value);
+        }
+
+        $params['vnp_SecureHash'] = hash_hmac('sha512', implode('&', $parts), self::HASH_SECRET);
+
+        return $params;
+    }
+
+    private function comeBack(Payment $payment, array $overrides = [], bool $signed = true)
+    {
+        $params = $signed
+            ? $this->signReturn($payment, $overrides)
+            : array_merge(['vnp_TxnRef' => $payment->order_id], $overrides);
+
+        return $this->get(route('payments.vnpay.return', $params));
     }
 
     public function test_paid_event_holds_a_seat_and_signs_the_request(): void
     {
         $event = $this->makeEvent();
-        [$registration, $payment, $user] = $this->buy($event);
+        [$registration, $payment, $user, $payUrl] = $this->buy($event);
 
         $this->assertSame('pending_payment', $registration->status);
         $this->assertSame(50000, $payment->amount);
         Notification::assertNothingSent();
 
-        Http::assertSent(function (HttpRequest $request) use ($payment) {
-            $raw = 'accessKey=access&amount=50000&extraData=&ipnUrl=' . route('payments.momo.ipn')
-                . "&orderId={$payment->order_id}&orderInfo={$request['orderInfo']}&partnerCode=MOMO"
-                . '&redirectUrl=' . route('payments.momo.return')
-                . "&requestId={$payment->order_id}&requestType=captureWallet";
+        parse_str((string) parse_url($payUrl, PHP_URL_QUERY), $query);
+        $this->assertSame('5000000', $query['vnp_Amount'] ?? null);
+        $this->assertSame($payment->order_id, $query['vnp_TxnRef'] ?? null);
+        $this->assertNotEmpty($query['vnp_SecureHash'] ?? null);
 
-            return $request['signature'] === hash_hmac('sha256', $raw, 'secret')
-                && !isset($request['secretKey']);
-        });
+        $hash = $query['vnp_SecureHash'];
+        unset($query['vnp_SecureHash']);
+        ksort($query);
+        $parts = [];
+        foreach ($query as $k => $v) {
+            $parts[] = urlencode($k) . '=' . urlencode($v);
+        }
+        $this->assertSame(hash_hmac('sha512', implode('&', $parts), self::HASH_SECRET), $hash);
 
         // Chỗ đang giữ được tính vào sức chứa
         $this->actingAs($this->makeUser())->post(route('registrations.store', $event))
@@ -133,8 +173,8 @@ class PaymentTest extends TestCase
         $this->actingAs($user)->get(route('registrations.index'))->assertSee('Chờ thanh toán');
 
         // Bấm thanh toán lại thì dùng lại liên kết vừa tạo
-        $this->actingAs($user)->post(route('payments.pay', $registration), ['method' => 'captureWallet'])
-            ->assertRedirect(self::PAY_URL);
+        $this->actingAs($user)->post(route('payments.pay', $registration), ['method' => 'vnpay'])
+            ->assertRedirect($payUrl);
         $this->assertSame(1, Payment::count());
     }
 
@@ -142,7 +182,12 @@ class PaymentTest extends TestCase
     {
         [$registration, $payment] = $this->buy($this->makeEvent());
 
-        $this->comeBack($payment, ['resultCode' => 0, 'amount' => 50000, 'signature' => 'gia']);
+        $this->comeBack($payment, [
+            'vnp_ResponseCode' => '00',
+            'vnp_TransactionStatus' => '00',
+            'vnp_Amount' => 5000000,
+            'vnp_SecureHash' => 'gia',
+        ], signed: false);
 
         $this->assertSame('pending_payment', $registration->refresh()->status);
         $this->assertSame('pending', $payment->refresh()->status);
@@ -151,10 +196,11 @@ class PaymentTest extends TestCase
     public function test_confirmed_payment_issues_ticket_once(): void
     {
         [$registration, $payment, $user] = $this->buy($this->makeEvent());
-        $this->queryCode = 0;
 
         $this->comeBack($payment)->assertSessionHas('success');
-        $this->post(route('payments.momo.ipn'), ['orderId' => $payment->order_id])->assertNoContent();
+        $this->get(route('payments.vnpay.ipn', $this->signReturn($payment)))
+            ->assertOk()
+            ->assertJson(['RspCode' => '02']);
         $this->comeBack($payment);
 
         $this->assertSame('registered', $registration->refresh()->status);
@@ -166,24 +212,25 @@ class PaymentTest extends TestCase
     public function test_declined_payment_can_be_retried(): void
     {
         [$registration, $payment, $user] = $this->buy($this->makeEvent());
-        $this->queryCode = 1006;
 
-        $this->comeBack($payment)->assertSessionHas('error');
+        $this->comeBack($payment, [
+            'vnp_ResponseCode' => '24',
+            'vnp_TransactionStatus' => '02',
+        ])->assertSessionHas('error');
+
         $this->assertSame('failed', $payment->refresh()->status);
         $this->assertSame('pending_payment', $registration->refresh()->status);
 
-        $this->actingAs($user)->post(route('payments.pay', $registration), ['method' => 'captureWallet'])
-            ->assertRedirect(self::PAY_URL);
+        $this->actingAs($user)->post(route('payments.pay', $registration), ['method' => 'vnpay'])
+            ->assertRedirect();
         $this->assertSame(2, Payment::count());
     }
 
     public function test_wrong_amount_never_issues_a_ticket(): void
     {
         [$registration, $payment] = $this->buy($this->makeEvent());
-        $this->queryCode = 0;
-        $this->queryAmount = 1000;
 
-        $this->comeBack($payment);
+        $this->comeBack($payment, ['vnp_Amount' => 100000]);
 
         $this->assertSame('refund_required', $payment->refresh()->status);
         $this->assertNotSame('registered', $registration->refresh()->status);
@@ -207,7 +254,6 @@ class PaymentTest extends TestCase
         Notification::assertSentTo($next, WaitlistPromoted::class);
 
         // Người cũ trả tiền muộn khi chỗ đã thuộc về người khác
-        $this->queryCode = 0;
         $this->comeBack($payment);
         $this->assertSame('refund_required', $payment->refresh()->status);
         $this->assertSame('cancelled', $registration->refresh()->status);
@@ -216,7 +262,8 @@ class PaymentTest extends TestCase
     public function test_paid_but_never_returned_is_recovered_by_the_scheduled_check(): void
     {
         [$registration, $payment] = $this->buy($this->makeEvent());
-        $this->queryCode = 0;
+        $this->queryResponseCode = '00';
+        $this->queryTransactionStatus = '00';
 
         $this->travel(20)->minutes();
         $this->artisan('payments:expire');
@@ -230,7 +277,6 @@ class PaymentTest extends TestCase
         $event = $this->makeEvent(['capacity' => 5]);
         [$first, $firstPayment, $user] = $this->buy($event);
         [$second, $secondPayment] = $this->buy($event);
-        $this->queryCode = 0;
         $this->comeBack($firstPayment);
         $this->comeBack($secondPayment);
 
@@ -265,7 +311,6 @@ class PaymentTest extends TestCase
         $user = $this->makeUser();
         [, $pending] = $this->buy($this->makeEvent(), $user);
         [, $paid] = $this->buy($this->makeEvent(), $user);
-        $this->queryCode = 0;
         $this->comeBack($paid);
 
         $this->actingAs($user)->delete('/profile', ['password' => 'password']);
@@ -279,14 +324,14 @@ class PaymentTest extends TestCase
         [$registration] = $this->buy($this->makeEvent());
 
         $this->actingAs($this->makeUser())
-            ->post(route('payments.pay', $registration), ['method' => 'captureWallet'])
+            ->post(route('payments.pay', $registration), ['method' => 'vnpay'])
             ->assertForbidden();
     }
 
-    public function test_momo_outage_keeps_the_seat_and_price_is_validated(): void
+    public function test_unconfigured_vnpay_keeps_the_seat_and_price_is_validated(): void
     {
         $event = $this->makeEvent();
-        $this->createDown = true;
+        config(['services.vnpay.tmn_code' => null]);
         $user = $this->makeUser();
 
         $this->actingAs($user)->post(route('registrations.store', $event))

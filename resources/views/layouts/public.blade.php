@@ -316,7 +316,7 @@
                         <span class="fs-5 fw-bold">EventHub</span>
                     </a>
                     <p class="text-secondary small mb-0" style="max-width: 420px;">
-                        {{ __('Nền tảng đặt vé sự kiện, hội thảo, workshop và lễ hội âm nhạc. Thanh toán trực tuyến qua MoMo và check-in bằng mã QR.') }}
+                        {{ __('Nền tảng đặt vé sự kiện, hội thảo, workshop và lễ hội âm nhạc. Thanh toán trực tuyến qua VNPay và check-in bằng mã QR.') }}
                     </p>
                 </div>
 
@@ -345,7 +345,7 @@
 
             <div class="mt-4 pt-4 border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
                 <span>&copy; {{ date('Y') }} EventHub.</span>
-                <span>{{ __('Thanh toán MoMo & Vé điện tử QR') }}</span>
+                <span>{{ __('Thanh toán VNPay & Vé điện tử QR') }}</span>
             </div>
         </div>
     </footer>

@@ -32,7 +32,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Giao dịch MoMo</h3>
+                        <h3 class="text-lg font-bold text-slate-900">Giao dịch VNPay</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Theo dõi trạng thái thanh toán và hoàn tiền</p>
                     </div>
 
@@ -83,7 +83,7 @@
                                         <p class="font-mono text-xs font-semibold text-slate-900">{{ $payment->order_id }}</p>
                                         <p class="text-xs text-slate-400 mt-0.5">
                                             {{ $payment->created_at->format('d/m/Y H:i') }}
-                                            @if($payment->trans_id) · MoMo {{ $payment->trans_id }} @endif
+                                            @if($payment->trans_id) · VNPay {{ $payment->trans_id }} @endif
                                         </p>
                                     </td>
                                     <td class="px-4 py-3.5 font-medium text-slate-800">{{ $payment->registration->user->name }}</td>

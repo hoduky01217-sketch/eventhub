@@ -266,7 +266,7 @@ public function destroy(Event $event)
 
             'capacity' => ['required', 'integer', 'min:1'],
 
-            // 0 là miễn phí; giới hạn theo mức MoMo chấp nhận
+            // 0 là miễn phí; giới hạn theo mức VNPay chấp nhận
             'price' => [
                 'sometimes',
                 'required',

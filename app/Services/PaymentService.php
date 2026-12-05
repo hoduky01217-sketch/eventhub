@@ -14,17 +14,14 @@ use Throwable;
 
 class PaymentService
 {
-    // Mã kết quả MoMo cho giao dịch còn đang xử lý
-    private const IN_PROGRESS = [1000, 7000, 7002, 9000];
-
     public function __construct(
-        private MomoGateway $gateway,
+        private VnpayGateway $gateway,
         private WaitlistService $waitlist
     ) {
     }
 
-    // Tạo giao dịch cho vé đang chờ thanh toán, trả về URL của MoMo
-    public function start(Registration $registration, string $method): string
+    // Tạo giao dịch cho vé đang chờ thanh toán, trả về URL thanh toán VNPay
+    public function start(Registration $registration, string $method = 'vnpay'): string
     {
         if ($registration->status !== 'pending_payment' ||
             !$registration->holdsSeat()) {
@@ -32,7 +29,7 @@ class PaymentService
         }
 
         if (!$this->gateway->isConfigured()) {
-            $this->fail('Hệ thống chưa cấu hình thanh toán MoMo.');
+            $this->fail('Hệ thống chưa cấu hình thanh toán VNPay.');
         }
 
         $event = $registration->event;
@@ -64,14 +61,13 @@ class PaymentService
                 $payment->order_id,
                 $payment->amount,
                 'EventHub - ' . Str::limit($event->title, 100, ''),
-                $method,
-                route('payments.momo.return'),
-                route('payments.momo.ipn')
+                route('payments.vnpay.return'),
+                request()->ip()
             );
         } catch (Throwable $e) {
             report($e);
             $payment->forceFill(['status' => 'failed', 'message' => 'Không tạo được giao dịch'])->save();
-            $this->fail('Không kết nối được MoMo. Chỗ của bạn vẫn được giữ, vui lòng thử lại.');
+            $this->fail('Không tạo được liên kết thanh toán VNPay. Vui lòng thử lại.');
         }
 
         $payment->forceFill(['pay_url' => $payUrl])->save();
@@ -79,23 +75,61 @@ class PaymentService
         return $payUrl;
     }
 
-    // Đối chiếu một giao dịch với MoMo. Ném lỗi nếu không hỏi được MoMo
+    // Xác thực chữ ký và cập nhật giao dịch khi VNPay trả kết quả qua Return/IPN
+    public function handleCallback(Payment $payment, array $params): Payment
+    {
+        if (in_array($payment->status, Payment::SETTLED, true)) {
+            return $payment;
+        }
+
+        if (!$this->gateway->verifySignature($params)) {
+            return $payment;
+        }
+
+        $responseCode = (string) ($params['vnp_ResponseCode'] ?? '');
+        $transactionStatus = (string) ($params['vnp_TransactionStatus'] ?? $responseCode);
+
+        if ($responseCode === '00' && $transactionStatus === '00') {
+            $this->settle($payment, [
+                'amount' => (int) (($params['vnp_Amount'] ?? 0) / 100),
+                'transId' => (string) ($params['vnp_TransactionNo'] ?? ''),
+            ]);
+        } elseif ($payment->status === 'pending') {
+            $payment->forceFill([
+                'status' => 'failed',
+                'result_code' => (int) $responseCode,
+                'message' => 'Giao dịch VNPay không thành công (mã ' . $responseCode . ')',
+            ])->save();
+        }
+
+        return $payment->refresh();
+    }
+
+    // Đối chiếu một giao dịch với VNPay QueryDR. Ném lỗi nếu không hỏi được VNPay
     public function sync(Payment $payment): Payment
     {
         if (in_array($payment->status, Payment::SETTLED, true)) {
             return $payment;
         }
 
-        $result = $this->gateway->query($payment->order_id);
-        $code = (int) $result['resultCode'];
+        $transactionDate = ($payment->created_at ?? now())
+            ->timezone('Asia/Ho_Chi_Minh')
+            ->format('YmdHis');
 
-        if ($code === 0) {
-            $this->settle($payment, $result);
-        } elseif (!in_array($code, self::IN_PROGRESS, true) && $payment->status === 'pending') {
+        $result = $this->gateway->query($payment->order_id, $transactionDate, request()->ip());
+        $responseCode = (string) ($result['vnp_ResponseCode'] ?? '');
+        $transactionStatus = (string) ($result['vnp_TransactionStatus'] ?? '');
+
+        if ($responseCode === '00' && $transactionStatus === '00') {
+            $this->settle($payment, [
+                'amount' => (int) (($result['vnp_Amount'] ?? 0) / 100),
+                'transId' => (string) ($result['vnp_TransactionNo'] ?? ''),
+            ]);
+        } elseif ($responseCode !== '91' && $transactionStatus !== '01' && $payment->status === 'pending') {
             $payment->forceFill([
                 'status' => 'failed',
-                'result_code' => $code,
-                'message' => Str::limit((string) ($result['message'] ?? ''), 250, ''),
+                'result_code' => (int) ($transactionStatus !== '' ? $transactionStatus : $responseCode),
+                'message' => Str::limit((string) ($result['vnp_Message'] ?? ''), 250, ''),
             ])->save();
         }
 
@@ -139,7 +173,7 @@ class PaymentService
             try {
                 $this->syncRegistration($registration);
             } catch (Throwable $e) {
-                // Chưa hỏi được MoMo thì để lần chạy sau, tránh hủy nhầm
+                // Chưa hỏi được VNPay thì để lần chạy sau, tránh hủy nhầm
                 report($e);
                 continue;
             }
@@ -198,7 +232,7 @@ class PaymentService
             ])->save();
 
             if (!$canIssue) {
-                Log::warning('Giao dịch MoMo cần hoàn tiền', ['order_id' => $payment->order_id]);
+                Log::warning('Giao dịch VNPay cần hoàn tiền', ['order_id' => $payment->order_id]);
 
                 return null;
             }

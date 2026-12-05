@@ -9,7 +9,7 @@ class ExpirePayments extends Command
 {
     protected $signature = 'payments:expire';
 
-    protected $description = 'Đối chiếu giao dịch MoMo và thu hồi chỗ quá hạn thanh toán';
+    protected $description = 'Đối chiếu giao dịch VNPay và thu hồi chỗ quá hạn thanh toán';
 
     public function handle(PaymentService $payments): int
     {
