@@ -4,169 +4,116 @@
 
 @section('content')
 
-<div class="max-w-3xl mx-auto px-4 py-10 print:py-0" style="print-color-adjust: exact; -webkit-print-color-adjust: exact;">
+<div class="container py-4 py-lg-5" style="max-width: 720px; print-color-adjust: exact; -webkit-print-color-adjust: exact;">
 
     <a href="{{ route('registrations.index') }}"
-       class="print:hidden inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 transition">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
+       class="print:hidden btn btn-light btn-sm border fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
         <span>Quay lại sự kiện của tôi</span>
     </a>
 
-    <div class="bg-white border border-slate-200/80 rounded-3xl shadow-xl
-                overflow-hidden mt-6">
-
-        <!-- Phần đầu vé -->
-        <div class="bg-gradient-to-r from-blue-600 to-sky-600
-                    text-white px-8 py-8 text-center">
-
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center mb-3">
-                <x-icons.ticket class="w-6 h-6 text-white" />
-            </div>
-
-            <h1 class="text-3xl font-black mb-1 tracking-tight">
-                EventHub
-            </h1>
-
-            <p class="text-blue-100 text-xs font-bold tracking-widest uppercase">
-                VÉ THAM GIA SỰ KIỆN CHÍNH THỨC
-            </p>
+    <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+        <!-- Ticket Header -->
+        <div class="bg-primary text-white px-4 py-4 text-center">
+            <i class="bi bi-ticket-perforated-fill fs-2 mb-2 d-block" aria-hidden="true"></i>
+            <h1 class="h4 fw-bold text-white mb-1">EventHub</h1>
+            <p class="small text-uppercase mb-0 opacity-75">Vé tham gia sự kiện chính thức</p>
         </div>
 
-        <!-- Thông tin người tham gia -->
-        <div class="p-8">
-
-            <div class="text-center mb-8">
-
-                <h2 class="text-2xl font-black text-slate-900">
-                    {{ $registration->event->title }}
-                </h2>
-
-                <p class="text-slate-500 text-sm mt-1">
-                    {{ $registration->event->category->name }}
-                </p>
+        <!-- Ticket Body -->
+        <div class="p-4 p-sm-5">
+            <div class="text-center mb-4">
+                <h2 class="h4 fw-bold mb-1">{{ $registration->event->title }}</h2>
+                <p class="small text-secondary mb-0">{{ $registration->event->category->displayName() }}</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Người tham gia
-                    </p>
-                    <p class="font-bold text-slate-800 mt-1">
-                        {{ $registration->user->name }}
-                    </p>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="small text-secondary fw-semibold">Người tham gia</div>
+                        <div class="fw-bold text-dark mt-1">{{ $registration->user->name }}</div>
+                    </div>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Mã đăng ký
-                    </p>
-                    <p class="font-mono font-bold text-blue-600 mt-1">
-                        #{{ $registration->id }}
-                    </p>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="small text-secondary fw-semibold">Mã đăng ký</div>
+                        <div class="fw-bold text-primary mt-1 font-monospace">#{{ $registration->id }}</div>
+                    </div>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Thời gian
-                    </p>
-                    <p class="font-bold text-slate-800 mt-1">
-                        {{ $registration->event->starts_at->format('d/m/Y H:i') }}
-                    </p>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="small text-secondary fw-semibold">Thời gian</div>
+                        <div class="fw-bold text-dark mt-1">{{ $registration->event->starts_at->format('d/m/Y H:i') }}</div>
+                    </div>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Địa điểm
-                    </p>
-                    <p class="font-bold text-slate-800 mt-1">
-                        {{ $registration->event->location }}
-                    </p>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="small text-secondary fw-semibold">Địa điểm</div>
+                        <div class="fw-bold text-dark mt-1">{{ $registration->event->location }}</div>
+                    </div>
                 </div>
-
             </div>
 
             <!-- QR Code -->
-            <div class="border-t border-dashed border-slate-200 pt-8 text-center">
+            <div class="eh-ticket-divider pt-4 text-center">
+                <h3 class="h6 fw-bold mb-3">Mã QR Check-in</h3>
 
-                <h3 class="text-base font-bold text-slate-800 mb-4">
-                    Mã QR Check-in
-                </h3>
-
-                <div class="inline-block bg-white border border-slate-200
-                            rounded-2xl p-4 shadow-sm">
-
+                <div class="d-inline-block bg-white border rounded-3 p-3">
                     <img src="{{ $qrImage }}"
                          alt="Mã QR vé tham gia"
-                         class="w-64 h-64 mx-auto">
+                         style="width: 220px; height: 220px;">
                 </div>
 
-                
-<p class="text-xs text-slate-500 mt-4">
-    Xuất trình mã QR này cho ban tổ chức tại sự kiện để hoàn tất check-in.
-</p>
+                <p class="small text-secondary mt-3 mb-0">
+                    Xuất trình mã QR này cho ban tổ chức tại sự kiện để hoàn tất check-in.
+                </p>
 
-<!-- Hiển thị mã vé khi không quét được QR -->
-                <details class="print:hidden mt-5 text-left border border-slate-200 rounded-xl p-4">
-                    <summary class="cursor-pointer text-sm font-semibold text-blue-600">
+                <details class="print:hidden mt-4 text-start border rounded-3 p-3 bg-light">
+                    <summary class="small fw-semibold text-primary" style="cursor: pointer;">
                         Không quét được QR? Hiển thị mã vé
                     </summary>
-
-                    <p class="mt-3 text-xs text-slate-500">
-                        Chỉ cung cấp mã này cho Admin khi check-in.
+                    <p class="mt-2 mb-1 small text-secondary">
+                        Chỉ cung cấp mã này cho nhân viên khi check-in.
                     </p>
-
-                    <code class="block mt-2 p-3 bg-slate-100 rounded-lg
-                                text-xs break-all select-all text-slate-800">
+                    <code class="d-block p-2 bg-white border rounded small text-break user-select-all text-dark">
                         {{ $registration->qr_token }}
                     </code>
                 </details>
 
                 @if($registration->checked_in_at)
-                    <div class="mt-6 bg-emerald-50 text-emerald-800 border border-emerald-200
-                                rounded-2xl p-4 text-sm font-semibold">
-                        ✓ Đã check-in lúc
-                        {{ $registration->checked_in_at->format('d/m/Y H:i') }}
+                    <div class="alert alert-success small fw-semibold mt-4 mb-0">
+                        <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>
+                        Đã check-in lúc {{ $registration->checked_in_at->format('d/m/Y H:i') }}
                     </div>
                 @elseif($registration->event->status === 'cancelled')
-                    <div class="mt-6 bg-rose-50 text-rose-700 border border-rose-200
-                                rounded-2xl p-4 text-sm font-semibold">
+                    <div class="alert alert-danger small fw-semibold mt-4 mb-0">
                         Sự kiện đã bị hủy. Vé không còn hiệu lực.
                     </div>
                 @else
-                    <div class="mt-6 bg-amber-50 text-amber-800 border border-amber-200
-                                rounded-2xl p-4 text-sm font-semibold">
+                    <div class="alert alert-warning small fw-semibold mt-4 mb-0">
                         Chưa check-in
                     </div>
                 @endif
-
             </div>
 
-            <div class="mt-8 text-center print:hidden">
-                <button onclick="window.print()"
-                        class="bg-blue-600 hover:bg-blue-700
-                               text-white px-8 py-3 rounded-2xl font-bold shadow-md shadow-blue-500/20 transition cursor-pointer">
-                    In vé / Lưu PDF
+            <div class="mt-4 d-flex flex-wrap justify-content-center gap-2 print:hidden">
+                <button onclick="window.print()" class="btn btn-primary px-4">
+                    <i class="bi bi-printer me-1" aria-hidden="true"></i>In vé
                 </button>
 
-                @if($registration->event->status !== 'cancelled' && $registration->event->ends_at->isFuture())
+                @if($registration->event->ends_at->isFuture() && $registration->event->status !== 'cancelled')
                     <a href="{{ $registration->event->googleCalendarUrl() }}"
                        target="_blank" rel="noopener"
-                       class="inline-block ml-2 mt-3 px-6 py-3 rounded-2xl font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
-                        Thêm vào Google Calendar
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Thêm vào Google Calendar
                     </a>
                 @endif
-
-                <p class="text-xs text-slate-400 mt-3">
-                    Muốn lưu PDF: bấm nút in rồi chọn máy in "Lưu dưới dạng PDF".
-                </p>
             </div>
-
         </div>
     </div>
-
 </div>
 
 @endsection

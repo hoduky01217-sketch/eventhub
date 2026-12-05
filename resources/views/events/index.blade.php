@@ -4,327 +4,332 @@
 
 @section('content')
 
-<!-- Hero Section (Luma Modern Spotlight - Blue Theme) -->
-<section class="relative overflow-hidden bg-gradient-to-b from-blue-50/50 via-white to-slate-50 pt-16 pb-12 sm:pt-20 sm:pb-16 border-b border-slate-100">
-    <!-- Subtle Background Ambient Glow -->
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-tr from-blue-200/40 via-sky-200/30 to-transparent blur-3xl -z-10 pointer-events-none rounded-full"></div>
+<!-- Hero Slider (Bootstrap 5 Carousel) -->
+<section class="container pt-4 pb-2">
+    <div id="heroEventCarousel"
+         class="carousel slide eh-hero-banner"
+         data-bs-ride="carousel"
+         data-bs-interval="5500">
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-
-        <!-- Top Pill Badge -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-blue-700 border border-blue-100 shadow-sm mb-6 hover:border-blue-200 transition">
-            <x-icons.sparkles class="w-3.5 h-3.5 text-blue-500" />
-            <span>Nền tảng sự kiện thế hệ mới</span>
+        <!-- Indicators -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroEventCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroEventCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroEventCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
         </div>
 
-        <!-- Main Headline -->
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-            Khám phá những sự kiện <br class="hidden sm:inline" />
-            <span class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-600 bg-clip-text text-transparent">
-                nổi bật & truyền cảm hứng
-            </span>
-        </h1>
+        <!-- Slides -->
+        <div class="carousel-inner">
+            <!-- Slide 1: Brand Highlight -->
+            <div class="carousel-item active">
+                <img src="{{ asset('images/hero-concert.jpg') }}"
+                     alt="Sân khấu sự kiện trực tiếp tại EventHub"
+                     class="eh-hero-img">
+                <div class="eh-hero-scrim"></div>
 
-        <!-- Subtitle -->
-        <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Tham gia các buổi workshop chuyên sâu, hội thảo công nghệ, tọa đàm kết nối và những hoạt động cộng đồng chất lượng.
-        </p>
+                <div class="position-relative z-1 h-100 d-flex align-items-center p-4 p-md-5 ms-md-4" style="max-width: 680px;">
+                    <div>
+                        <div class="mb-2">
+                            <span class="eh-sticker-eyebrow text-uppercase">{{ __('Trải nghiệm trực tiếp') }}</span>
+                        </div>
 
-        <!-- Search & Filter Capsule Bar (Floating Bento Style) -->
-        <form method="GET"
-              action="{{ route('home') }}"
-              class="mt-10 bg-white p-2.5 sm:p-3 rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 max-w-4xl mx-auto text-left">
+                        <h1 class="d-flex flex-column align-items-start gap-1 fw-bold text-uppercase lh-1 mb-4 display-6">
+                            <span class="eh-sticker-line-1">{{ __('Từ đêm nhạc sôi động') }}</span>
+                            <span class="eh-sticker-line-2 ms-sm-4">{{ __('Đến hội thảo đỉnh cao') }}</span>
+                        </h1>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-3 items-center">
-
-                <!-- Input Tìm kiếm -->
-                <div class="md:col-span-5 relative flex items-center">
-                    <div class="absolute left-3.5 text-slate-400 pointer-events-none">
-                        <x-icons.search class="w-4 h-4" />
+                        <a href="#events-list" class="btn btn-light rounded-pill px-4 py-2 fw-bold">
+                            {{ __('Khám phá sự kiện') }}
+                        </a>
                     </div>
-                    <input type="text"
-                           name="q"
-                           value="{{ request('q') }}"
-                           placeholder="Tên sự kiện, địa điểm..."
-                           class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-xl border border-transparent focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition placeholder:text-slate-400 font-medium">
                 </div>
-
-                <!-- Dropdown Chuyên mục -->
-                <div class="md:col-span-3 relative flex items-center">
-                    <div class="absolute left-3.5 text-slate-400 pointer-events-none">
-                        <x-icons.tag class="w-4 h-4" />
-                    </div>
-                    <select name="category_id"
-                            class="w-full pl-10 pr-8 py-2.5 text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-xl border border-transparent focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition font-medium text-slate-700 cursor-pointer">
-                        <option value="">Tất cả chuyên mục</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>
-                                {{ $category->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Dropdown Thời gian -->
-                <div class="md:col-span-2 relative flex items-center">
-                    <select name="period"
-                            class="w-full px-3 py-2.5 text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-xl border border-transparent focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition font-medium text-slate-700 cursor-pointer">
-                        <option value="available" @selected($period === 'available')>Sắp / đang diễn ra</option>
-                        <option value="upcoming" @selected($period === 'upcoming')>Chưa bắt đầu</option>
-                        <option value="ended" @selected($period === 'ended')>Đã kết thúc</option>
-                        <option value="all" @selected($period === 'all')>Tất cả</option>
-                    </select>
-                </div>
-
-                <!-- Nút Submit Search -->
-                <div class="md:col-span-2 flex items-center">
-                    <button type="submit"
-                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-blue-600 transition shadow-sm hover:shadow-blue-500/20 active:scale-95 cursor-pointer">
-                        <x-icons.search class="w-4 h-4" />
-                        <span>Tìm kiếm</span>
-                    </button>
-                </div>
-
             </div>
-        </form>
 
-        <!-- Quick Filter Pills (Category Chips Bar) -->
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <span class="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
-                <x-icons.filter class="w-3.5 h-3.5" />
-                Lọc nhanh:
-            </span>
+            <!-- Slide 2: Music Festival -->
+            <div class="carousel-item">
+                <img src="{{ asset('storage/events/music-festival.jpg') }}"
+                     alt="Lễ hội âm nhạc mùa hè 2026"
+                     class="eh-hero-img">
+                <div class="eh-hero-scrim"></div>
 
-            <a href="{{ route('home', array_merge(request()->except(['category_id', 'page']))) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border {{ !request('category_id') ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100' }}">
-                Tất cả
-            </a>
+                <div class="position-relative z-1 h-100 d-flex align-items-center p-4 p-md-5 ms-md-4" style="max-width: 680px;">
+                    <div>
+                        <div class="mb-2">
+                            <span class="eh-sticker-eyebrow text-uppercase">{{ __('Âm nhạc ngoài trời') }}</span>
+                        </div>
 
-            @foreach($categories as $category)
-                <a href="{{ route('home', array_merge(request()->except('page'), ['category_id' => $category->id])) }}"
-                   class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border {{ request('category_id') == $category->id ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:border-slate-300' }}">
-                    {{ $category->name }}
-                </a>
-            @endforeach
+                        <h2 class="d-flex flex-column align-items-start gap-1 fw-bold text-uppercase lh-1 mb-4 display-6">
+                            <span class="eh-sticker-line-1">{{ __('Lễ hội âm nhạc') }}</span>
+                            <span class="eh-sticker-line-2 ms-sm-4">{{ __('Mùa hè 2026') }}</span>
+                        </h2>
 
-            @if(request()->filled('q') || request()->filled('category_id') || request('period') !== 'available')
-                <a href="{{ route('home') }}"
-                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition ml-1">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                    Xóa lọc
-                </a>
-            @endif
+                        <a href="{{ route('events.show', 'le-hoi-am-nhac-mua-he-2026') }}" class="btn btn-light rounded-pill px-4 py-2 fw-bold">
+                            {{ __('Xem chi tiết & Đặt vé') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: AI Tech Conference -->
+            <div class="carousel-item">
+                <img src="{{ asset('storage/events/ai-conference.jpg') }}"
+                     alt="Hội thảo công nghệ AI 2026"
+                     class="eh-hero-img">
+                <div class="eh-hero-scrim"></div>
+
+                <div class="position-relative z-1 h-100 d-flex align-items-center p-4 p-md-5 ms-md-4" style="max-width: 680px;">
+                    <div>
+                        <div class="mb-2">
+                            <span class="eh-sticker-eyebrow text-uppercase">{{ __('Công nghệ & Kết nối') }}</span>
+                        </div>
+
+                        <h2 class="d-flex flex-column align-items-start gap-1 fw-bold text-uppercase lh-1 mb-4 display-6">
+                            <span class="eh-sticker-line-1">{{ __('Hội thảo công nghệ') }}</span>
+                            <span class="eh-sticker-line-2 ms-sm-4">AI Summit 2026</span>
+                        </h2>
+
+                        <a href="{{ route('events.show', 'hoi-thao-cong-nghe-ai-2026') }}" class="btn btn-light rounded-pill px-4 py-2 fw-bold">
+                            {{ __('Giữ chỗ ngay') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
 
+        <!-- Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroEventCarousel" data-bs-slide="prev" aria-label="Slide trước">
+            <span class="eh-carousel-arrow"><i class="bi bi-chevron-left" aria-hidden="true"></i></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroEventCarousel" data-bs-slide="next" aria-label="Slide tiếp theo">
+            <span class="eh-carousel-arrow"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+        </button>
     </div>
 </section>
 
-<!-- Main Event Section -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+<!-- Category Icon Circle Strip -->
+<section class="container py-4 border-bottom">
+    <div class="d-flex flex-wrap justify-content-center gap-3 gap-md-4 py-2">
+        <a href="{{ route('home', array_merge(request()->except(['category_id', 'page']))) }}"
+           class="eh-cat-item d-flex flex-column align-items-center gap-2 text-center {{ !request('category_id') ? 'active' : '' }}">
+            <span class="eh-cat-circle">
+                <i class="bi bi-grid" aria-hidden="true"></i>
+            </span>
+            <span class="small fw-semibold">{{ __('Tất cả') }}</span>
+        </a>
 
-    <!-- Section Title & Meta -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-            <div class="flex items-center gap-2.5">
-                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-                    {{ request()->filled('q') ? 'Kết quả tìm kiếm cho: "' . request('q') . '"' : 'Danh sách sự kiện' }}
-                </h2>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
-                    {{ $events->total() }} sự kiện
+        @foreach($categories as $category)
+            @php
+                $isActive = request('category_id') == $category->id;
+                $catLower = mb_strtolower($category->name);
+                $iconClass = 'bi-ticket-perforated';
+                if (str_contains($catLower, 'nhạc') || str_contains($catLower, 'music')) {
+                    $iconClass = 'bi-music-note-beamed';
+                } elseif (str_contains($catLower, 'thể thao') || str_contains($catLower, 'sport')) {
+                    $iconClass = 'bi-trophy';
+                } elseif (str_contains($catLower, 'công nghệ') || str_contains($catLower, 'tech')) {
+                    $iconClass = 'bi-cpu';
+                } elseif (str_contains($catLower, 'giáo dục') || str_contains($catLower, 'workshop')) {
+                    $iconClass = 'bi-mortarboard';
+                } elseif (str_contains($catLower, 'nghệ thuật') || str_contains($catLower, 'art')) {
+                    $iconClass = 'bi-palette';
+                }
+            @endphp
+            <a href="{{ route('home', array_merge(request()->except('page'), ['category_id' => $category->id])) }}"
+               class="eh-cat-item d-flex flex-column align-items-center gap-2 text-center {{ $isActive ? 'active' : '' }}">
+                <span class="eh-cat-circle">
+                    <i class="bi {{ $iconClass }}" aria-hidden="true"></i>
                 </span>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">
-                Lựa chọn sự kiện và đăng ký tham gia chỉ với một cú nhấp chuột.
-            </p>
+                <span class="small fw-semibold">{{ $category->displayName() }}</span>
+            </a>
+        @endforeach
+    </div>
+</section>
+
+<!-- Ticketgo-style Event Listing Section -->
+<section id="events-list" class="container py-5">
+    <!-- Section Header + Filter Pills -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <span class="eh-section-bar"></span>
+            <h2 class="h4 fw-bold text-uppercase mb-0">
+                {{ request()->filled('q') ? 'Kết quả cho "' . request('q') . '"' : __('Sự kiện nổi bật') }}
+            </h2>
+            <span class="badge rounded-pill text-bg-light border text-primary fw-semibold ms-1">
+                {{ $events->total() }} {{ __('sự kiện') }}
+            </span>
         </div>
 
-        <!-- Quick Period Sorter Pill Tabs -->
-        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 self-start sm:self-auto">
-            <a href="{{ route('home', array_merge(request()->except('page'), ['period' => 'available'])) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === 'available' ? 'bg-white text-blue-600 shadow-sm' : 'hover:text-slate-900' }}">
-                Sắp diễn ra
-            </a>
-            <a href="{{ route('home', array_merge(request()->except('page'), ['period' => 'upcoming'])) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === 'upcoming' ? 'bg-white text-blue-600 shadow-sm' : 'hover:text-slate-900' }}">
-                Chưa bắt đầu
-            </a>
-            <a href="{{ route('home', array_merge(request()->except('page'), ['period' => 'all'])) }}"
-               class="px-3 py-1.5 rounded-lg transition {{ $period === 'all' ? 'bg-white text-blue-600 shadow-sm' : 'hover:text-slate-900' }}">
-                Tất cả
-            </a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <ul class="nav nav-pills bg-light p-1 rounded-3 small fw-semibold">
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 {{ $period === 'available' ? 'active' : 'text-secondary' }}"
+                       href="{{ route('home', array_merge(request()->except('page'), ['period' => 'available'])) }}">
+                        {{ __('Sắp diễn ra') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 {{ $period === 'upcoming' ? 'active' : 'text-secondary' }}"
+                       href="{{ route('home', array_merge(request()->except('page'), ['period' => 'upcoming'])) }}">
+                        {{ __('Chưa bắt đầu') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 {{ $period === 'ended' ? 'active' : 'text-secondary' }}"
+                       href="{{ route('home', array_merge(request()->except('page'), ['period' => 'ended'])) }}">
+                        {{ __('Đã kết thúc') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link py-1 px-3 {{ $period === 'all' ? 'active' : 'text-secondary' }}"
+                       href="{{ route('home', array_merge(request()->except('page'), ['period' => 'all'])) }}">
+                        {{ __('Tất cả') }}
+                    </a>
+                </li>
+            </ul>
+
+            @if(request()->filled('q') || request()->filled('category_id') || request('period', 'available') !== 'available')
+                <a href="{{ route('home') }}" class="btn btn-outline-danger btn-sm">
+                    {{ __('Xóa lọc') }}
+                </a>
+            @endif
         </div>
     </div>
 
-    <!-- Event Cards Grid (Luma Bento Style) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-
+    <!-- Bootstrap Grid of Event Cards -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         @forelse($events as $event)
             @php
                 $isEnded = now()->greaterThan($event->ends_at);
                 $isStarted = now()->greaterThanOrEqualTo($event->starts_at);
                 $isFull = $event->registered_count >= $event->capacity;
                 $fillPercent = $event->capacity > 0 ? min(100, round(($event->registered_count / $event->capacity) * 100)) : 0;
+
+                $posterColors = [
+                    0 => '#1b4332',
+                    1 => '#1d3557',
+                    2 => '#7c2d12',
+                    3 => '#212529',
+                ];
+                $posterBg = $posterColors[$event->category_id % 4] ?? '#212529';
             @endphp
 
-            <article class="group relative flex flex-col bg-white rounded-3xl border border-slate-200/80 hover:border-blue-200/80 shadow-sm hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
-
-                <!-- Image Area with Glass Badges -->
-                <a href="{{ route('events.show', $event->slug) }}" class="block relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    @if($event->cover_image)
-                        <img src="{{ asset('storage/' . $event->cover_image) }}"
-                             alt="{{ $event->title }}"
-                             loading="lazy"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
-                    @else
-                        <div class="w-full h-full bg-gradient-to-tr from-blue-100 via-slate-100 to-blue-50 flex items-center justify-center">
-                            <div class="text-center p-4">
-                                <div class="w-12 h-12 mx-auto rounded-2xl bg-white shadow-sm flex items-center justify-center text-blue-500 mb-2">
-                                    <x-icons.ticket class="w-6 h-6" />
-                                </div>
-                                <span class="text-sm font-bold text-blue-700 tracking-wide">EventHub</span>
-                            </div>
-                        </div>
-                    @endif
-
-                    <!-- Category Badge (Top Left Glassmorphism) -->
-                    <div class="absolute top-3.5 left-3.5">
-                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white/90 backdrop-blur-md text-slate-800 shadow-sm border border-white/50">
-                            {{ $event->category->name }}
-                        </span>
-                    </div>
-
-                    <!-- Status Badge (Top Right) -->
-                    <div class="absolute top-3.5 right-3.5">
-                        @if($isEnded)
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800/80 backdrop-blur-md text-slate-200 border border-slate-700/50">
-                                Đã kết thúc
-                            </span>
-                        @elseif($isFull)
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-600/90 backdrop-blur-md text-white border border-rose-500/50">
-                                Đã kín chỗ
-                            </span>
-                        @elseif($isStarted)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600/90 backdrop-blur-md text-white border border-emerald-500/50">
-                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                                Đang diễn ra
-                            </span>
+            <div class="col">
+                <article class="eh-event-card h-100 d-flex flex-column">
+                    <!-- Cover -->
+                    <a href="{{ route('events.show', $event->slug) }}" class="eh-event-cover text-decoration-none">
+                        @if($event->cover_image)
+                            <img src="{{ asset('storage/' . $event->cover_image) }}"
+                                 alt="{{ $event->title }}"
+                                 loading="lazy">
                         @else
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-600/90 backdrop-blur-md text-white border border-blue-500/50">
-                                Mở đăng ký
-                            </span>
+                            <div class="w-100 h-100 p-4 d-flex flex-column justify-content-between text-white"
+                                 style="background-color: {{ $posterBg }};">
+                                <div class="d-flex justify-content-between align-items-center small opacity-75 fw-semibold">
+                                    <span>{{ mb_strtoupper($event->category->displayName()) }}</span>
+                                    <span>{{ $event->starts_at->format('H:i') }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end">
+                                    <span class="display-6 fw-bold lh-1">{{ $event->starts_at->format('d/m') }}</span>
+                                    <i class="bi bi-ticket-perforated fs-3 opacity-75" aria-hidden="true"></i>
+                                </div>
+                            </div>
                         @endif
-                    </div>
-                </a>
 
-                <!-- Card Body (Luma Bento Style) -->
-                <div class="flex-1 p-5 flex flex-col justify-between">
-
-                    <div>
-                        <!-- Bento Header: Mini Date Card + Event Title -->
-                        <div class="flex items-start gap-3.5">
-                            <!-- Mini Date Block -->
-                            <div class="w-14 h-14 rounded-2xl bg-blue-50/80 border border-blue-100 flex flex-col items-center justify-center shrink-0 text-center shadow-sm group-hover:bg-blue-600 group-hover:border-blue-600 transition-colors duration-300">
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 group-hover:text-blue-100 transition-colors">
-                                    Thg {{ $event->starts_at->format('m') }}
-                                </span>
-                                <span class="text-xl font-black text-slate-900 group-hover:text-white leading-none mt-0.5 transition-colors">
-                                    {{ $event->starts_at->format('d') }}
-                                </span>
-                            </div>
-
-                            <!-- Title & Time -->
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-1.5 text-xs font-semibold text-blue-600 mb-1">
-                                    <x-icons.clock class="w-3.5 h-3.5" />
-                                    <span>{{ $event->starts_at->format('H:i') }} - {{ $event->ends_at->format('H:i') }}</span>
-                                </div>
-                                <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
-                                    <a href="{{ route('events.show', $event->slug) }}">
-                                        {{ $event->title }}
-                                    </a>
-                                </h3>
-                            </div>
-                        </div>
-
-                        <!-- Location & Attendees (Clean SVG Icons, NO raw emojis) -->
-                        <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600 font-medium">
-
-                            <!-- Location -->
-                            <div class="flex items-center gap-2">
-                                <x-icons.map-pin class="w-4 h-4 text-slate-400 shrink-0" />
-                                <span class="truncate">{{ $event->location }}</span>
-                            </div>
-
-                            <!-- Capacity / Attendees -->
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <x-icons.users class="w-4 h-4 text-slate-400 shrink-0" />
-                                    <span>{{ $event->registered_count }} / {{ $event->capacity }} người tham gia · <strong class="text-slate-700">{{ $event->priceLabel() }}</strong></span>
-                                </div>
-                                <span class="text-[11px] font-semibold {{ $isFull ? 'text-rose-600' : 'text-slate-400' }}">
-                                    {{ $fillPercent }}%
-                                </span>
-                            </div>
-
-                            <!-- Visual Capacity Progress Bar -->
-                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
-                                <div class="h-full rounded-full transition-all duration-500 {{ $fillPercent >= 90 ? 'bg-rose-500' : ($fillPercent >= 60 ? 'bg-amber-500' : 'bg-blue-600') }}"
-                                     style="width: {{ $fillPercent }}%">
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Card Action Footer -->
-                    <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-xs text-slate-400 font-medium">
-                            Hạn ĐK: {{ $event->registration_deadline->format('d/m') }}
+                        <!-- Top-Left Category Tag -->
+                        <span class="position-absolute top-0 start-0 m-3 badge bg-white text-dark border fw-semibold">
+                            {{ $event->category->displayName() }}
                         </span>
 
-                        <a href="{{ route('events.show', $event->slug) }}"
-                           class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 group-hover:text-blue-700 group-hover:translate-x-0.5 transition-all">
-                            <span>Chi tiết sự kiện</span>
-                            <x-icons.arrow-right class="w-3.5 h-3.5" />
-                        </a>
+                        <!-- Top-Right Status Tag -->
+                        <span class="position-absolute top-0 end-0 m-3 badge {{ $isEnded ? 'text-bg-dark' : ($isFull ? 'text-bg-danger' : ($isStarted ? 'text-bg-success' : 'text-bg-primary')) }}">
+                            @if($isEnded)
+                                {{ __('Đã kết thúc') }}
+                            @elseif($isFull)
+                                {{ __('Hết vé') }}
+                            @elseif($isStarted)
+                                {{ __('Đang diễn ra') }}
+                            @else
+                                {{ __('Mở bán vé') }}
+                            @endif
+                        </span>
+                    </a>
+
+                    <!-- Card Body -->
+                    <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
+                        <div>
+                            <h3 class="h6 fw-bold mb-2">
+                                <a href="{{ route('events.show', $event->slug) }}"
+                                   class="text-decoration-none text-dark stretched-link-title">
+                                    {{ $event->title }}
+                                </a>
+                            </h3>
+
+                            <!-- Price Highlight -->
+                            <p class="fw-bold text-primary mb-3">
+                                {{ $event->priceLabel() }}
+                            </p>
+
+                            <!-- Date & Location -->
+                            <div class="d-flex flex-column gap-2 small text-secondary">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                                    <span>{{ $event->starts_at->format('d/m/Y · H:i') }}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                    <span class="text-truncate">{{ $event->location }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Stub Footer -->
+                        <div class="mt-4 pt-3 eh-ticket-divider d-flex align-items-center justify-content-between gap-3">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between small text-secondary mb-1">
+                                    <span>{{ $event->registered_count }}/{{ $event->capacity }} {{ __('chỗ') }}</span>
+                                    <span class="fw-semibold {{ $isFull ? 'text-danger' : '' }}">{{ $fillPercent }}%</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar {{ $fillPercent >= 90 ? 'bg-danger' : ($fillPercent >= 60 ? 'bg-warning' : 'bg-primary') }}"
+                                         role="progressbar"
+                                         style="width: {{ $fillPercent }}%;"
+                                         aria-valuenow="{{ $fillPercent }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"></div>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('events.show', $event->slug) }}"
+                               class="btn btn-sm btn-outline-primary flex-shrink-0">
+                                {{ $isEnded ? __('Xem lại') : __('Đặt vé') }}
+                            </a>
+                        </div>
                     </div>
-
-                </div>
-
-            </article>
-
-        @empty
-
-            <!-- Modern Empty State -->
-            <div class="md:col-span-2 lg:col-span-3 text-center py-16 px-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm">
-                <div class="w-16 h-16 mx-auto rounded-3xl bg-blue-50 text-blue-500 flex items-center justify-center mb-4">
-                    <x-icons.search class="w-7 h-7" />
-                </div>
-                <h3 class="text-lg font-bold text-slate-900 mb-1">
-                    Không tìm thấy sự kiện nào
-                </h3>
-                <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
-                    Không có sự kiện nào khớp với tiêu chí tìm kiếm hoặc bộ lọc hiện tại của bạn.
-                </p>
-                <a href="{{ route('home') }}"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-slate-900 text-white hover:bg-blue-600 transition shadow-sm">
-                    <span>Xóa bộ lọc & Xem tất cả</span>
-                </a>
+                </article>
             </div>
 
+        @empty
+            <div class="col-12">
+                <div class="text-center py-5 px-4 bg-light rounded-4 border">
+                    <i class="bi bi-search fs-1 text-secondary mb-3 d-block" aria-hidden="true"></i>
+                    <h3 class="h5 fw-bold mb-2">Không tìm thấy sự kiện nào</h3>
+                    <p class="text-secondary small mb-4">
+                        Không có sự kiện nào khớp với từ khóa hoặc bộ lọc hiện tại.
+                    </p>
+                    <a href="{{ route('home') }}" class="btn btn-primary">
+                        Xem tất cả sự kiện
+                    </a>
+                </div>
+            </div>
         @endforelse
-
     </div>
 
-    <!-- Pagination -->
+    <!-- Bootstrap 5 Pagination -->
     @if($events->hasPages())
-        <div class="mt-12 flex justify-center">
+        <div class="mt-5 d-flex justify-content-center">
             {{ $events->links() }}
         </div>
     @endif
-
 </section>
 
 @endsection

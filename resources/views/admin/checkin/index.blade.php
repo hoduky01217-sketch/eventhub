@@ -94,7 +94,7 @@
                                           onsubmit="return confirm('Xác nhận check-in cho người này?')">
                                         @csrf
                                         <button type="submit"
-                                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                                                class="bg-[#D1410C] hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-sm">
                                             Check-in
                                         </button>
                                     </form>
@@ -131,7 +131,7 @@
                     <div class="flex flex-wrap gap-3 mt-5">
 
                         <button id="start-camera" type="button"
-                                class="bg-blue-600 hover:bg-blue-700
+                                class="bg-[#D1410C] hover:bg-orange-700
                                        text-white px-5 py-3 rounded-lg">
                             Bật camera
                         </button>

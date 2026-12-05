@@ -13,7 +13,7 @@
             </div>
 
             <div class="flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200/80 text-xs font-semibold text-slate-600 shadow-2xs">
-                <x-icons.clock class="w-4 h-4 text-blue-600" />
+                <x-icons.clock class="w-4 h-4 text-[#D1410C]" />
                 <span>{{ now()->format('d/m/Y H:i') }}</span>
             </div>
         </div>
@@ -21,8 +21,8 @@
         <!-- ================= WHITE GREETING BANNER (PHƯƠNG ÁN 1) ================= -->
         <div class="bg-white rounded-3xl p-6 lg:p-8 border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
             <div class="relative z-10 space-y-2">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
-                    <x-icons.bolt class="w-3.5 h-3.5 text-blue-600" />
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 border border-orange-100">
+                    <x-icons.bolt class="w-3.5 h-3.5 text-[#D1410C]" />
                     <span>Trung tâm điều hành EventHub</span>
                 </div>
 
@@ -37,7 +37,7 @@
 
             <div class="relative z-10 flex flex-wrap items-center gap-3">
                 <a href="{{ route('admin.checkin.index') }}"
-                   class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-500/20 transition inline-flex items-center gap-2">
+                   class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D1410C] text-white hover:bg-orange-700 shadow-sm shadow-orange-900/10 transition inline-flex items-center gap-2">
                     <x-icons.qr-code class="w-4 h-4 text-white" />
                     <span>Quét QR Check-in</span>
                 </a>
@@ -54,8 +54,8 @@
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
             <!-- Card 1: Tổng sự kiện -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-                    <x-icons.calendar class="w-5 h-5 text-blue-600" />
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#D1410C] flex items-center justify-center mb-3">
+                    <x-icons.calendar class="w-5 h-5 text-[#D1410C]" />
                 </div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tổng sự kiện</p>
                 <p class="text-2xl font-black text-slate-900 mt-1">{{ $stats['totalEvents'] }}</p>
@@ -74,8 +74,8 @@
 
             <!-- Card 3: Người dùng -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-                    <x-icons.users class="w-5 h-5 text-blue-600" />
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#D1410C] flex items-center justify-center mb-3">
+                    <x-icons.users class="w-5 h-5 text-[#D1410C]" />
                 </div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Người dùng</p>
                 <p class="text-2xl font-black text-slate-900 mt-1">{{ $stats['totalUsers'] }}</p>
@@ -110,7 +110,7 @@
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tỷ lệ check-in</p>
                 <p class="text-2xl font-black text-slate-900 mt-1">{{ $stats['checkInRate'] }}%</p>
                 <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-1.5">
-                    <div class="bg-blue-600 h-full rounded-full" style="width: {{ min(100, max(0, (float)$stats['checkInRate'])) }}%"></div>
+                    <div class="bg-[#D1410C] h-full rounded-full" style="width: {{ min(100, max(0, (float)$stats['checkInRate'])) }}%"></div>
                 </div>
             </div>
         </div>
@@ -128,7 +128,7 @@
                             Số lượt đăng ký còn hiệu lực trong 12 tháng gần nhất
                         </p>
                     </div>
-                    <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                    <span class="text-xs font-bold text-[#D1410C] bg-orange-50 px-3 py-1 rounded-full">
                         12 Tháng qua
                     </span>
                 </div>
@@ -184,7 +184,7 @@
                     <h3 class="font-extrabold text-base text-slate-900">
                         Top 5 sự kiện nhiều lượt đăng ký
                     </h3>
-                    <a href="{{ route('admin.events.index') }}" class="text-xs font-bold text-blue-600 hover:underline">
+                    <a href="{{ route('admin.events.index') }}" class="text-xs font-bold text-[#D1410C] hover:underline">
                         Xem tất cả &rarr;
                     </a>
                 </div>
@@ -240,9 +240,9 @@
                                     </td>
 
                                     <td class="py-3.5 text-right min-w-28">
-                                        <span class="font-bold text-blue-600">{{ $percent }}%</span>
+                                        <span class="font-bold text-[#D1410C]">{{ $percent }}%</span>
                                         <div class="w-20 bg-slate-100 h-1.5 rounded-full ml-auto mt-1 overflow-hidden">
-                                            <div class="bg-blue-600 h-full rounded-full" style="width: {{ $percent }}%"></div>
+                                            <div class="bg-[#D1410C] h-full rounded-full" style="width: {{ $percent }}%"></div>
                                         </div>
                                     </td>
                                 </tr>
@@ -281,7 +281,7 @@
                             @forelse($recentRegistrations as $registration)
                                 <tr class="hover:bg-slate-50/80 transition">
                                     <td class="py-3.5 flex items-center gap-2.5">
-                                        <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
+                                        <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-xs shrink-0">
                                             {{ strtoupper(substr($registration->user->name, 0, 1)) }}
                                         </div>
                                         <span class="font-bold text-slate-800">{{ $registration->user->name }}</span>
@@ -309,7 +309,7 @@
                                                 Danh sách chờ
                                             </span>
                                         @elseif($registration->checked_in_at)
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-100">
                                                 Đã check-in
                                             </span>
                                         @else
@@ -336,33 +336,33 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <a href="{{ route('admin.categories.index') }}"
                class="bg-white border border-slate-200/80 rounded-2xl p-5 hover:border-blue-400 hover:shadow-md transition flex items-center gap-4 group">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <x-icons.tag class="w-6 h-6 text-blue-600" />
+                <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#D1410C] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                    <x-icons.tag class="w-6 h-6 text-[#D1410C]" />
                 </div>
                 <div>
-                    <h4 class="font-bold text-slate-900 group-hover:text-blue-600 transition">Quản lý chuyên mục</h4>
+                    <h4 class="font-bold text-slate-900 group-hover:text-[#D1410C] transition">Quản lý chuyên mục</h4>
                     <p class="text-xs text-slate-400 mt-0.5">{{ $stats['totalCategories'] }} chuyên mục hiện có</p>
                 </div>
             </a>
 
             <a href="{{ route('admin.events.index') }}"
                class="bg-white border border-slate-200/80 rounded-2xl p-5 hover:border-blue-400 hover:shadow-md transition flex items-center gap-4 group">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <x-icons.calendar class="w-6 h-6 text-blue-600" />
+                <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#D1410C] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                    <x-icons.calendar class="w-6 h-6 text-[#D1410C]" />
                 </div>
                 <div>
-                    <h4 class="font-bold text-slate-900 group-hover:text-blue-600 transition">Quản lý sự kiện</h4>
+                    <h4 class="font-bold text-slate-900 group-hover:text-[#D1410C] transition">Quản lý sự kiện</h4>
                     <p class="text-xs text-slate-400 mt-0.5">Xem, tạo và chỉnh sửa sự kiện</p>
                 </div>
             </a>
 
             <a href="{{ route('admin.checkin.index') }}"
                class="bg-white border border-slate-200/80 rounded-2xl p-5 hover:border-blue-400 hover:shadow-md transition flex items-center gap-4 group">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <x-icons.qr-code class="w-6 h-6 text-blue-600" />
+                <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#D1410C] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                    <x-icons.qr-code class="w-6 h-6 text-[#D1410C]" />
                 </div>
                 <div>
-                    <h4 class="font-bold text-slate-900 group-hover:text-blue-600 transition">Check-in QR Code</h4>
+                    <h4 class="font-bold text-slate-900 group-hover:text-[#D1410C] transition">Check-in QR Code</h4>
                     <p class="text-xs text-slate-400 mt-0.5">Quét vé xác nhận tham gia</p>
                 </div>
             </a>

@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // MoMo gọi từ máy chủ nên không có CSRF token
     $middleware->validateCsrfTokens(except: ['payments/momo/ipn']);
     $middleware->web(append: [
+        \App\Http\Middleware\SetLocale::class,
         \App\Http\Middleware\EnsureNotBlocked::class,
     ]);
     })

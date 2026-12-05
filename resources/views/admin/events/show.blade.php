@@ -8,7 +8,7 @@
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
     <a href="{{ route('home') }}"
-       class="text-blue-600 hover:underline">
+       class="text-[#D1410C] hover:underline">
         ← Quay lại danh sách sự kiện
     </a>
 
@@ -27,7 +27,7 @@
 
                 <div class="p-6">
 
-                    <span class="bg-blue-50 text-blue-700
+                    <span class="bg-orange-50 text-orange-700
                                  px-3 py-1 rounded-full text-sm">
                         {{ $event->category->name }}
                     </span>
@@ -95,7 +95,7 @@
                     </div>
 
                     <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-blue-600 rounded-full"
+                        <div class="h-full bg-[#D1410C] rounded-full"
                              style="width: {{ min(100, $event->capacity > 0 ? $event->registered_count / $event->capacity * 100 : 0) }}%">
                         </div>
                     </div>
@@ -119,8 +119,8 @@
                     </p>
 
                     <a href="{{ route('login') }}"
-                       class="block text-center bg-blue-600
-                              text-white py-3 rounded-lg hover:bg-blue-700">
+                       class="block text-center bg-[#D1410C]
+                              text-white py-3 rounded-lg hover:bg-orange-700">
                         Đăng nhập để đăng ký
                     </a>
 
@@ -160,7 +160,7 @@
                         @endif
 
                         <a href="{{ route('registrations.index') }}"
-                           class="block text-center text-blue-600
+                           class="block text-center text-[#D1410C]
                                   mt-4 hover:underline">
                             Xem các sự kiện của tôi
                         </a>
@@ -173,9 +173,9 @@
                             @csrf
 
                             <button type="submit"
-                                    class="w-full bg-blue-600 text-white
+                                    class="w-full bg-[#D1410C] text-white
                                            py-3 rounded-lg font-semibold
-                                           hover:bg-blue-700 transition">
+                                           hover:bg-orange-700 transition">
                                 {{ $registration ? 'Đăng ký lại' : 'Đăng ký tham gia ngay' }}
                             </button>
                         </form>

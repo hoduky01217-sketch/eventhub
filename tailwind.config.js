@@ -14,7 +14,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Manrope"', ...defaultTheme.fontFamily.sans],
             },
         },
     },

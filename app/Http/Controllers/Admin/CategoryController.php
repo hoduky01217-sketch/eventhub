@@ -15,11 +15,11 @@ class CategoryController extends Controller
     {
         $categories = Category::withCount('events')
             ->when($request->filled('q'), function ($query) use ($request) {
-                $query->where(
-                    'name',
-                    'like',
-                    '%' . $request->input('q') . '%'
-                );
+                $kw = '%' . $request->input('q') . '%';
+                $query->where(function ($sub) use ($kw) {
+                    $sub->where('name', 'like', $kw)
+                        ->orWhere('name_en', 'like', $kw);
+                });
             })
             ->latest()
             ->paginate(10)
@@ -46,6 +46,7 @@ class CategoryController extends Controller
                 'max:150',
                 Rule::unique('categories', 'name'),
             ],
+            'name_en' => ['nullable', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ]);
@@ -76,6 +77,7 @@ class CategoryController extends Controller
                 Rule::unique('categories', 'name')
                     ->ignore($category->id),
             ],
+            'name_en' => ['nullable', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ]);

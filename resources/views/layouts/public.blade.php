@@ -1,357 +1,351 @@
 <!DOCTYPE html>
-<html lang="vi" class="h-full scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-100">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'EventHub - Khám phá & Đăng ký sự kiện')</title>
+    <title>@yield('title', 'EventHub - ' . __('Khám phá sự kiện'))</title>
 
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Manrope -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/scss/bootstrap-eventhub.scss', 'resources/js/bootstrap-ui.js'])
 </head>
 
-<body class="min-h-full flex flex-col bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-500 selection:text-white">
+<body class="d-flex flex-column min-vh-100 bg-white text-dark">
 
-    <!-- Header / Navbar (Luma Glassmorphism) -->
-    <header x-data="{ mobileMenuOpen: false, userDropdownOpen: false }"
-            class="print:hidden sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/60 transition-all duration-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-
-                <!-- Logo -->
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('home') }}" class="group flex items-center gap-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-blue-500 to-sky-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                            <x-icons.ticket class="w-5 h-5" />
-                        </div>
-                        <span class="text-2xl font-black tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
-                            Event<span class="text-blue-600">Hub</span>
-                        </span>
-                    </a>
-                </div>
-
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center gap-1.5 bg-slate-100/70 p-1.5 rounded-full border border-slate-200/50">
-                    <a href="{{ route('home') }}"
-                       class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('home') ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">
-                        Khám phá sự kiện
-                    </a>
-
-                    @auth
-                        @if(Auth::user()->role === 'user')
-                            <a href="{{ route('registrations.index') }}"
-                               class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('registrations.*') ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">
-                                Sự kiện của tôi
-                            </a>
-                        @endif
-
-                        @if(Auth::user()->role === 'staff')
-                            <a href="{{ route('admin.checkin.index') }}"
-                               class="px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
-                                Check-in
-                            </a>
-                        @endif
-
-                        @if(Auth::user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}"
-                               class="px-4 py-2 rounded-full text-sm font-semibold transition {{ request()->routeIs('admin.*') ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">
-                                Quản trị
-                            </a>
-                        @endif
-                    @endauth
-                </nav>
-
-                <!-- Desktop User / Auth Area -->
-                <div class="hidden md:flex items-center gap-3">
-                    @auth
-                        <!-- User Dropdown Menu -->
-                        <div class="relative" @click.outside="userDropdownOpen = false">
-                            <button @click="userDropdownOpen = !userDropdownOpen"
-                                    type="button"
-                                    class="flex items-center gap-2.5 p-1.5 pr-3 rounded-full hover:bg-slate-100/80 border border-transparent hover:border-slate-200/60 transition">
-                                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                </div>
-                                <span class="text-sm font-semibold text-slate-800 max-w-[120px] truncate">
-                                    {{ Auth::user()->name }}
-                                </span>
-                                <svg class="w-4 h-4 text-slate-400 transition-transform duration-200"
-                                     :class="{ 'rotate-180': userDropdownOpen }"
-                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-
-                            <!-- Dropdown Box -->
-                            <div x-show="userDropdownOpen"
-                                 x-transition:enter="transition ease-out duration-150"
-                                 x-transition:enter-start="transform opacity-0 scale-95"
-                                 x-transition:enter-end="transform opacity-100 scale-100"
-                                 x-transition:leave="transition ease-in duration-100"
-                                 x-transition:leave-start="transform opacity-100 scale-100"
-                                 x-transition:leave-end="transform opacity-0 scale-95"
-                                 class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-100 py-2 z-50"
-                                 style="display: none;">
-                                
-                                <div class="px-4 py-2 border-b border-slate-100">
-                                    <p class="text-xs text-slate-400">Đăng nhập với tư cách</p>
-                                    <p class="text-sm font-bold text-slate-800 truncate">{{ Auth::user()->name }}</p>
-                                    <p class="text-xs text-slate-500 truncate">{{ Auth::user()->email }}</p>
-                                </div>
-
-                                @if(Auth::user()->isAdmin())
-                                    <a href="{{ route('admin.dashboard') }}"
-                                       class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium">
-                                        <x-icons.tag class="w-4 h-4 text-slate-400" />
-                                        Trang quản trị (Admin)
-                                    </a>
-                                @elseif(Auth::user()->role === 'staff')
-                                    <a href="{{ route('admin.checkin.index') }}"
-                                       class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium">
-                                        <x-icons.qr-code class="w-4 h-4 text-slate-400" />
-                                        Check-in sự kiện
-                                    </a>
-                                @else
-                                    <a href="{{ route('registrations.index') }}"
-                                       class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium">
-                                        <x-icons.ticket class="w-4 h-4 text-slate-400" />
-                                        Sự kiện của tôi
-                                    </a>
-                                @endif
-
-                                <a href="{{ route('profile.edit') }}"
-                                   class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600 font-medium">
-                                    <x-icons.users class="w-4 h-4 text-slate-400" />
-                                    Hồ sơ tài khoản
-                                </a>
-
-                                <div class="border-t border-slate-100 my-1"></div>
-
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit"
-                                            class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium transition text-left">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                        </svg>
-                                        Đăng xuất
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
-                    @else
-                        <!-- Guest Buttons -->
-                        <a href="{{ route('login') }}"
-                           class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-                            Đăng nhập
-                        </a>
-
-                        <a href="{{ route('register') }}"
-                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-slate-900 text-white hover:bg-blue-600 transition shadow-sm hover:shadow-blue-500/20 active:scale-95">
-                            <span>Đăng ký</span>
-                            <x-icons.arrow-right class="w-3.5 h-3.5" />
-                        </a>
-                    @endauth
-                </div>
-
-                <!-- Mobile Menu Button -->
-                <div class="flex items-center md:hidden">
-                    <button @click="mobileMenuOpen = !mobileMenuOpen"
-                            type="button"
-                            class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition focus:outline-none"
-                            aria-label="Toggle menu">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-                            <path x-show="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" style="display: none;" />
-                        </svg>
-                    </button>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- Mobile Dropdown -->
-        <div x-show="mobileMenuOpen"
-             x-transition
-             class="md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-5 space-y-2 shadow-lg"
-             style="display: none;">
-            <a href="{{ route('home') }}"
-               class="block px-3 py-2.5 rounded-xl text-base font-semibold {{ request()->routeIs('home') ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50' }}">
-                Khám phá sự kiện
-            </a>
-
-            @auth
-                @if(Auth::user()->role === 'user')
-                    <a href="{{ route('registrations.index') }}"
-                       class="block px-3 py-2.5 rounded-xl text-base font-semibold {{ request()->routeIs('registrations.*') ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50' }}">
-                        Sự kiện của tôi
-                    </a>
-                @endif
-
-                @if(Auth::user()->role === 'staff')
-                    <a href="{{ route('admin.checkin.index') }}"
-                       class="block px-3 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-50">
-                        Check-in sự kiện
-                    </a>
-                @endif
-
-                @if(Auth::user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="block px-3 py-2.5 rounded-xl text-base font-semibold {{ request()->routeIs('admin.*') ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50' }}">
-                        Trang quản trị (Admin)
-                    </a>
-                @endif
-
-                <a href="{{ route('profile.edit') }}"
-                   class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-600 hover:bg-slate-50">
-                    Hồ sơ tài khoản ({{ Auth::user()->name }})
+    <!-- Bootstrap 5 Sticky Navbar -->
+    <header class="print:hidden sticky-top bg-white border-bottom" style="z-index: 1030;">
+        <nav class="navbar navbar-expand-lg py-2 py-lg-3">
+            <div class="container">
+                <!-- Brand -->
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-decoration-none me-3" href="{{ route('home') }}">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-primary text-white" style="width: 36px; height: 36px;">
+                        <i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
+                    </span>
+                    <span class="fs-4 fw-bold text-primary">Event<span class="text-dark">Hub</span></span>
                 </a>
 
-                <form method="POST" action="{{ route('logout') }}" class="pt-2">
-                    @csrf
+                <!-- Desktop Capsule Search Bar -->
+                <form method="GET"
+                      action="{{ route('home') }}"
+                      class="d-none d-lg-flex align-items-center flex-grow-1 eh-search-capsule p-1 ps-3 me-3"
+                      style="max-width: 500px;">
+                    <i class="bi bi-search text-secondary me-2" aria-hidden="true"></i>
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           placeholder="{{ __('Tìm sự kiện, địa điểm...') }}"
+                           class="form-control form-control-sm border-end pe-3"
+                           aria-label="{{ __('Tìm kiếm') }}">
+
+                    <div class="d-flex align-items-center ps-2 pe-2 flex-shrink-0">
+                        <i class="bi bi-calendar3 text-secondary me-1 small" aria-hidden="true"></i>
+                        <select name="period"
+                                aria-label="Filter period"
+                                class="form-select form-select-sm fw-semibold text-secondary"
+                                style="width: auto; cursor: pointer;">
+                            <option value="available" @selected(request('period', 'available') === 'available')>{{ __('Sắp / đang diễn ra') }}</option>
+                            <option value="upcoming" @selected(request('period') === 'upcoming')>{{ __('Chưa bắt đầu') }}</option>
+                            <option value="ended" @selected(request('period') === 'ended')>{{ __('Đã kết thúc') }}</option>
+                            <option value="all" @selected(request('period') === 'all')>{{ __('Tất cả') }}</option>
+                        </select>
+                    </div>
+
                     <button type="submit"
-                            class="w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-rose-600 hover:bg-rose-50">
-                        Đăng xuất
+                            class="btn btn-primary rounded-circle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
+                            style="width: 36px; height: 36px;"
+                            aria-label="{{ __('Tìm kiếm') }}">
+                        <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
                 </form>
-            @else
-                <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
-                    <a href="{{ route('login') }}"
-                       class="w-full text-center py-2.5 rounded-xl text-sm font-semibold text-slate-700 border border-slate-200 hover:bg-slate-50">
-                        Đăng nhập
-                    </a>
-                    <a href="{{ route('register') }}"
-                       class="w-full text-center py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
-                        Đăng ký tài khoản
-                    </a>
+
+                <!-- Mobile Offcanvas Trigger -->
+                <button class="navbar-toggler border-0 p-2"
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileNavOffcanvas"
+                        aria-controls="mobileNavOffcanvas"
+                        aria-label="Menu">
+                    <i class="bi bi-list fs-4" aria-hidden="true"></i>
+                </button>
+
+                <!-- Desktop Nav Links, Language Switcher & Auth -->
+                <div class="collapse navbar-collapse flex-grow-0">
+                    <ul class="navbar-nav align-items-lg-center gap-lg-3 mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold {{ request()->routeIs('home') ? 'text-primary' : 'text-dark' }}"
+                               href="{{ route('home') }}">
+                                {{ __('Khám phá') }}
+                            </a>
+                        </li>
+
+                        @auth
+                            @if(Auth::user()->role === 'user')
+                                <li class="nav-item">
+                                    <a class="nav-link fw-semibold {{ request()->routeIs('registrations.*') ? 'text-primary' : 'text-dark' }}"
+                                       href="{{ route('registrations.index') }}">
+                                        {{ __('Vé của tôi') }}
+                                    </a>
+                                </li>
+                            @endif
+
+                            @if(Auth::user()->role === 'staff')
+                                <li class="nav-item">
+                                    <a class="nav-link fw-semibold text-dark" href="{{ route('admin.checkin.index') }}">
+                                        Check-in
+                                    </a>
+                                </li>
+                            @endif
+
+                            @if(Auth::user()->isAdmin())
+                                <li class="nav-item">
+                                    <a class="nav-link fw-semibold {{ request()->routeIs('admin.*') ? 'text-primary' : 'text-dark' }}"
+                                       href="{{ route('admin.dashboard') }}">
+                                        {{ __('Quản trị') }}
+                                    </a>
+                                </li>
+                            @endif
+                        @endauth
+
+                        <!-- Language Switcher (VI | EN) -->
+                        <li class="nav-item">
+                            <div class="d-inline-flex align-items-center bg-light border rounded-pill p-1" role="group" aria-label="Language switcher">
+                                <a href="{{ route('locale.switch', 'vi') }}"
+                                   class="btn btn-sm rounded-pill py-0 px-2 fw-bold {{ app()->getLocale() === 'vi' ? 'btn-primary text-white' : 'text-secondary border-0' }}"
+                                   style="font-size: 0.75rem;">
+                                    VI
+                                </a>
+                                <a href="{{ route('locale.switch', 'en') }}"
+                                   class="btn btn-sm rounded-pill py-0 px-2 fw-bold {{ app()->getLocale() === 'en' ? 'btn-primary text-white' : 'text-secondary border-0' }}"
+                                   style="font-size: 0.75rem;">
+                                    EN
+                                </a>
+                            </div>
+                        </li>
+
+                        @auth
+                            <!-- User Dropdown -->
+                            <li class="nav-item dropdown">
+                                <button class="btn btn-light border rounded-pill d-inline-flex align-items-center gap-2 py-1 px-2 pe-3 dropdown-toggle"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold small"
+                                          style="width: 28px; height: 28px;">
+                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                    </span>
+                                    <span class="small fw-semibold text-truncate" style="max-width: 110px;">
+                                        {{ Auth::user()->name }}
+                                    </span>
+                                </button>
+
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2" style="min-width: 220px;">
+                                    <li class="px-3 py-2 border-bottom">
+                                        <div class="small text-secondary">{{ __('Tài khoản') }}</div>
+                                        <div class="fw-bold text-dark text-truncate">{{ Auth::user()->name }}</div>
+                                        <div class="small text-secondary text-truncate">{{ Auth::user()->email }}</div>
+                                    </li>
+
+                                    @if(Auth::user()->isAdmin())
+                                        <li>
+                                            <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}">
+                                                <i class="bi bi-speedometer2 text-secondary" aria-hidden="true"></i>
+                                                <span>{{ __('Trang quản trị') }}</span>
+                                            </a>
+                                        </li>
+                                    @else
+                                        <li>
+                                            <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('registrations.index') }}">
+                                                <i class="bi bi-ticket-detailed text-secondary" aria-hidden="true"></i>
+                                                <span>{{ __('Vé của tôi') }}</span>
+                                            </a>
+                                        </li>
+                                    @endif
+
+                                    <li>
+                                        <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('profile.edit') }}">
+                                            <i class="bi bi-person-circle text-secondary" aria-hidden="true"></i>
+                                            <span>{{ __('Hồ sơ tài khoản') }}</span>
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item py-2 text-danger d-flex align-items-center gap-2">
+                                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                                <span>{{ __('Đăng xuất') }}</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold text-dark" href="{{ route('login') }}">
+                                    {{ __('Đăng nhập') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm px-3 py-2" href="{{ route('register') }}">
+                                    {{ __('Đăng ký') }}
+                                </a>
+                            </li>
+                        @endauth
+                    </ul>
                 </div>
-            @endauth
-        </div>
+            </div>
+        </nav>
     </header>
 
-    <!-- Floating Global Flash Messages -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        @if(session('success'))
-            <div x-data="{ show: true }"
-                 x-show="show"
-                 x-transition
-                 class="mt-5 flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                        <x-icons.check class="w-4 h-4" />
-                    </div>
-                    <p class="text-sm font-medium">{{ session('success') }}</p>
+    <!-- Mobile Offcanvas Menu -->
+    <div class="offcanvas offcanvas-end print:hidden" tabindex="-1" id="mobileNavOffcanvas" aria-labelledby="mobileNavLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="mobileNavLabel">
+                <i class="bi bi-ticket-perforated-fill text-primary" aria-hidden="true"></i>
+                <span>EventHub</span>
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column gap-3">
+            <!-- Mobile Language Switcher -->
+            <div class="d-flex align-items-center justify-content-between bg-light border rounded-3 p-2">
+                <span class="small fw-semibold text-secondary">
+                    <i class="bi bi-translate me-1" aria-hidden="true"></i>Language
+                </span>
+                <div class="btn-group btn-group-sm" role="group">
+                    <a href="{{ route('locale.switch', 'vi') }}" class="btn {{ app()->getLocale() === 'vi' ? 'btn-primary' : 'btn-outline-secondary' }}">VI</a>
+                    <a href="{{ route('locale.switch', 'en') }}" class="btn {{ app()->getLocale() === 'en' ? 'btn-primary' : 'btn-outline-secondary' }}">EN</a>
                 </div>
-                <button @click="show = false" class="text-emerald-500 hover:text-emerald-700 p-1">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+            </div>
+
+            <form method="GET" action="{{ route('home') }}" class="d-flex gap-2">
+                <input type="text"
+                       name="q"
+                       value="{{ request('q') }}"
+                       placeholder="{{ __('Tìm sự kiện, địa điểm...') }}"
+                       class="form-control">
+                <button type="submit" class="btn btn-primary flex-shrink-0">{{ __('Tìm') }}</button>
+            </form>
+
+            <div class="list-group list-group-flush">
+                <a href="{{ route('home') }}" class="list-group-item list-group-item-action fw-semibold {{ request()->routeIs('home') ? 'text-primary' : '' }}">
+                    {{ __('Khám phá sự kiện') }}
+                </a>
+
+                @auth
+                    @if(Auth::user()->role === 'user')
+                        <a href="{{ route('registrations.index') }}" class="list-group-item list-group-item-action fw-semibold {{ request()->routeIs('registrations.*') ? 'text-primary' : '' }}">
+                            {{ __('Vé của tôi') }}
+                        </a>
+                    @endif
+
+                    @if(Auth::user()->role === 'staff')
+                        <a href="{{ route('admin.checkin.index') }}" class="list-group-item list-group-item-action fw-semibold">
+                            Check-in
+                        </a>
+                    @endif
+
+                    @if(Auth::user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="list-group-item list-group-item-action fw-semibold {{ request()->routeIs('admin.*') ? 'text-primary' : '' }}">
+                            {{ __('Trang quản trị') }}
+                        </a>
+                    @endif
+
+                    <a href="{{ route('profile.edit') }}" class="list-group-item list-group-item-action">
+                        {{ __('Hồ sơ tài khoản') }} ({{ Auth::user()->name }})
+                    </a>
+                @endauth
+            </div>
+
+            <div class="mt-auto pt-3 border-top">
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger w-100">{{ __('Đăng xuất') }}</button>
+                    </form>
+                @else
+                    <div class="d-grid gap-2">
+                        <a href="{{ route('login') }}" class="btn btn-outline-dark">{{ __('Đăng nhập') }}</a>
+                        <a href="{{ route('register') }}" class="btn btn-primary">{{ __('Đăng ký tài khoản') }}</a>
+                    </div>
+                @endauth
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Flash Alerts -->
+    <div class="container">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show mt-3 d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <div>{{ session('success') }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
 
         @if(session('error'))
-            <div x-data="{ show: true }"
-                 x-show="show"
-                 x-transition
-                 class="mt-5 flex items-center justify-between p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </div>
-                    <p class="text-sm font-medium">{{ session('error') }}</p>
-                </div>
-                <button @click="show = false" class="text-rose-500 hover:text-rose-700 p-1">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+            <div class="alert alert-danger alert-dismissible fade show mt-3 d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                <div>{{ session('error') }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
     </div>
 
     <!-- Main Content -->
-    <main class="flex-1">
+    <main class="flex-grow-1">
         @yield('content')
     </main>
 
-    <!-- Modern Minimalist Footer (Luma Style) -->
-    <footer class="print:hidden mt-20 border-t border-slate-200/80 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
-
-                <!-- Col 1: Brand Info -->
-                <div class="md:col-span-2 space-y-4">
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white shadow-sm">
-                            <x-icons.ticket class="w-4 h-4" />
-                        </div>
-                        <span class="text-xl font-black tracking-tight text-slate-900">
-                            Event<span class="text-blue-600">Hub</span>
+    <!-- Bootstrap Footer -->
+    <footer class="print:hidden mt-5 bg-dark text-light py-5 border-top">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-primary text-white" style="width: 32px; height: 32px;">
+                            <i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
                         </span>
+                        <span class="fs-5 fw-bold">EventHub</span>
                     </a>
-                    <p class="text-sm text-slate-500 max-w-sm leading-relaxed">
-                        Nền tảng khám phá, theo dõi và đăng ký tham gia các sự kiện, hội thảo công nghệ và workshop chuyên nghiệp hàng đầu.
+                    <p class="text-secondary small mb-0" style="max-width: 420px;">
+                        {{ __('Nền tảng đặt vé sự kiện, hội thảo, workshop và lễ hội âm nhạc. Thanh toán trực tuyến qua MoMo và check-in bằng mã QR.') }}
                     </p>
-                    <div class="flex items-center gap-3 pt-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Hệ thống hoạt động ổn định
-                        </span>
-                    </div>
                 </div>
 
-                <!-- Col 2: Liên kết nhanh -->
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold tracking-wider uppercase text-slate-400">Khám phá</h4>
-                    <ul class="space-y-2.5 text-sm font-medium text-slate-600">
-                        <li>
-                            <a href="{{ route('home') }}" class="hover:text-blue-600 transition">Tất cả sự kiện</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('home', ['period' => 'upcoming']) }}" class="hover:text-blue-600 transition">Sự kiện sắp tới</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('home', ['period' => 'available']) }}" class="hover:text-blue-600 transition">Đang mở đăng ký</a>
-                        </li>
+                <div class="col-6 col-md-3">
+                    <h6 class="text-uppercase small fw-bold text-secondary mb-3">{{ __('Khám phá') }}</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li><a href="{{ route('home') }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Tất cả sự kiện') }}</a></li>
+                        <li><a href="{{ route('home', ['period' => 'upcoming']) }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Sự kiện sắp tới') }}</a></li>
+                        <li><a href="{{ route('home', ['period' => 'available']) }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Đang mở đăng ký') }}</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 3: Dự án đồ án -->
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold tracking-wider uppercase text-slate-400">Thông tin đồ án</h4>
-                    <ul class="space-y-2.5 text-sm text-slate-600">
-                        <li class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                            <span>Lập trình mã nguồn mở</span>
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                            <span>Laravel 12 & Tailwind CSS</span>
-                        </li>
-                        <li class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                            <span>Thiết kế UI: Luma Minimalist</span>
-                        </li>
+                <div class="col-6 col-md-3">
+                    <h6 class="text-uppercase small fw-bold text-secondary mb-3">{{ __('Tài khoản') }}</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        @auth
+                            <li><a href="{{ route('registrations.index') }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Vé của tôi') }}</a></li>
+                            <li><a href="{{ route('profile.edit') }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Hồ sơ cá nhân') }}</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Đăng nhập') }}</a></li>
+                            <li><a href="{{ route('register') }}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">{{ __('Đăng ký tài khoản') }}</a></li>
+                        @endauth
                     </ul>
                 </div>
-
             </div>
 
-            <!-- Bottom Copyright Bar -->
-            <div class="mt-12 pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} EventHub. Mọi quyền được bảo lưu.</p>
-                <p class="flex items-center gap-1">
-                    Thiết kế tinh gọn & hiện đại cho trải nghiệm người dùng tối ưu.
-                </p>
+            <div class="mt-4 pt-4 border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
+                <span>&copy; {{ date('Y') }} EventHub.</span>
+                <span>{{ __('Thanh toán MoMo & Vé điện tử QR') }}</span>
             </div>
         </div>
     </footer>

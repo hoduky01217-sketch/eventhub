@@ -24,8 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     {
                         label: 'Đăng ký còn hiệu lực',
                         data: data.registrationCounts,
-                        backgroundColor: 'rgba(59, 130, 246, 0.75)',
-                        borderColor: 'rgb(37, 99, 235)',
+                        backgroundColor: 'rgba(209, 65, 12, 0.85)',
+                        borderColor: 'rgb(209, 65, 12)',
                         borderWidth: 1,
                         borderRadius: 8,
                         maxBarThickness: 40,

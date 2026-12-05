@@ -9,6 +9,7 @@ class Category extends Model
 {
     protected $fillable = [
         'name',
+        'name_en',
         'slug',
         'description',
         'is_active',
@@ -24,5 +25,14 @@ class Category extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function displayName(): string
+    {
+        if (app()->getLocale() === 'en' && filled($this->name_en)) {
+            return $this->name_en;
+        }
+
+        return $this->name;
     }
 }

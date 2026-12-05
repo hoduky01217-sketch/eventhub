@@ -1,0 +1,268 @@
+// EventHub Public & Auth Theme (Bootstrap 5 + Manrope + Ticketgo/Eventbrite Style)
+$primary: #d1410c;
+$secondary: #5c636a;
+$dark: #1a1d20;
+$light: #f8f9fa;
+$body-bg: #ffffff;
+$body-color: #1a1d20;
+$border-color: #e5e7eb;
+
+$font-family-sans-serif: 'Manrope', system-ui, -apple-system, sans-serif;
+$headings-font-weight: 700;
+$headings-color: #1a1d20;
+
+$border-radius: 0.5rem;
+$border-radius-lg: 0.75rem;
+$border-radius-xl: 1rem;
+$btn-font-weight: 600;
+$btn-padding-y: 0.55rem;
+$btn-padding-x: 1.125rem;
+
+$input-bg: #f8f9fa;
+$input-border-color: #d1d5db;
+$input-focus-bg: #ffffff;
+$input-focus-border-color: #1a1d20;
+$input-focus-box-shadow: 0 0 0 0.2rem rgba(209, 65, 12, 0.14);
+
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+// Typography balance & clean rules (landing-page-design)
+h1, h2, h3, .eh-heading-balance {
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+// Header Search Capsule (Eventbrite style)
+.eh-search-capsule {
+    border: 1px solid #d1d5db;
+    border-radius: 9999px;
+    background-color: #f8f9fa;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+
+    &:focus-within,
+    &:hover {
+        background-color: #ffffff;
+        border-color: #9ca3af;
+        box-shadow: 0 2px 8px rgba(26, 29, 32, 0.06);
+    }
+
+    .form-control,
+    .form-select {
+        background-color: transparent;
+        border: 0;
+        box-shadow: none !important;
+    }
+}
+
+// Hero Concert Banner & Carousel
+.eh-hero-banner {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    background-color: #181412;
+
+    .carousel-item {
+        position: relative;
+        height: 320px;
+
+        @media (min-width: 768px) {
+            height: 380px;
+        }
+
+        @media (min-width: 992px) {
+            height: 420px;
+        }
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 3rem;
+        opacity: 0.85;
+        z-index: 3;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+
+    .eh-carousel-arrow {
+        width: 38px;
+        height: 38px;
+        border-radius: 9999px;
+        background-color: rgba(255, 255, 255, 0.9);
+        color: #1a1d20;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .carousel-indicators {
+        z-index: 3;
+        margin-bottom: 1rem;
+
+        [data-bs-target] {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            border: 0;
+            opacity: 0.55;
+            transition: width 200ms ease, opacity 200ms ease;
+
+            &.active {
+                width: 24px;
+                opacity: 1;
+            }
+        }
+    }
+}
+
+.eh-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.eh-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(16, 13, 12, 0.82) 0%, rgba(16, 13, 12, 0.42) 55%, rgba(16, 13, 12, 0.08) 100%);
+}
+
+.eh-sticker-eyebrow {
+    display: inline-block;
+    background-color: #f7b5e8;
+    color: #1e0a3c;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.35rem 0.7rem;
+}
+
+.eh-sticker-line-1 {
+    display: inline-block;
+    background-color: #7896ff;
+    color: #1e0a3c;
+    padding: 0.45rem 0.9rem;
+}
+
+.eh-sticker-line-2 {
+    display: inline-block;
+    background-color: #f7b5e8;
+    color: #1e0a3c;
+    padding: 0.45rem 0.9rem;
+}
+
+// Category Icon Circles
+.eh-cat-item {
+    width: 5.5rem;
+    text-decoration: none;
+    color: #374151;
+    transition: color 180ms ease;
+
+    .eh-cat-circle {
+        width: 4rem;
+        height: 4rem;
+        border-radius: 9999px;
+        border: 1px solid #e5e7eb;
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        color: #1a1d20;
+        transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    &:hover .eh-cat-circle,
+    &.active .eh-cat-circle {
+        border-color: #d1410c;
+        background-color: #fff5f2;
+        color: #d1410c;
+    }
+
+    &.active,
+    &:hover {
+        color: #d1410c;
+    }
+}
+
+// Ticketgo-style Event Cards (flat borders, crisp hover, no heavy shadows)
+.eh-event-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: #ffffff;
+    transition: border-color 180ms ease;
+
+    &:hover {
+        border-color: #1a1d20;
+    }
+
+    .eh-event-cover {
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        background-color: #f3f4f6;
+        display: block;
+        position: relative;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 280ms ease;
+        }
+    }
+
+    &:hover .eh-event-cover img {
+        transform: scale(1.03);
+    }
+}
+
+// Ticket Stub Dashed Divider
+.eh-ticket-divider {
+    border-top: 1px dashed #d1d5db;
+}
+
+// Section Accent Bar
+.eh-section-bar {
+    width: 4px;
+    height: 1.5rem;
+    border-radius: 2px;
+    background-color: #d1410c;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+// Auth Split Layout
+.eh-auth-shell {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.eh-auth-poster {
+    background-color: #1a1d20;
+    color: #f8f9fa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    .print\:hidden {
+        display: none !important;
+    }
+}

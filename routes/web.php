@@ -20,6 +20,15 @@ Route::get('/', [
     PublicEventController::class, 'index'
 ])->name('home');
 
+// Chuyển đổi ngôn ngữ giao diện (vi / en)
+Route::get('/locale/{locale}', function (string $locale) {
+    if (in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true)) {
+        session(['locale' => $locale]);
+    }
+
+    return back();
+})->whereIn('locale', ['vi', 'en'])->name('locale.switch');
+
 // Dashboard mặc định của Breeze
 
 Route::get('/dashboard', function () {
@@ -199,5 +208,18 @@ Route::middleware('auth')->group(function () {
     ])->name('registrations.destroy');
 
 });
+
+// Phục vụ file upload trong storage/app/public khi host (như InfinityFree) không hỗ trợ symlink public/storage
+Route::get('/storage/{path}', function (string $path) {
+    $base = realpath(storage_path('app/public'));
+    $target = $base ? realpath($base . DIRECTORY_SEPARATOR . $path) : false;
+
+    abort_unless(
+        $base && $target && str_starts_with($target, $base . DIRECTORY_SEPARATOR) && is_file($target),
+        404
+    );
+
+    return response()->file($target);
+})->where('path', '.*');
 
 require __DIR__.'/auth.php';

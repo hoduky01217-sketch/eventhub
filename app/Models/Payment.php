@@ -21,7 +21,6 @@ class Payment extends Model
     public const SETTLED = ['paid', 'refund_required', 'refunded'];
 
     public const METHODS = [
-        'payWithATM' => 'Thẻ ATM nội địa',
         'captureWallet' => 'Ví MoMo',
     ];
 

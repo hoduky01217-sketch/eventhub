@@ -55,7 +55,7 @@ class Event extends Model
     {
         return $this->isPaid()
             ? number_format($this->price, 0, ',', '.') . ' ₫'
-            : 'Miễn phí';
+            : __('Miễn phí');
     }
 
     public function reviews(): HasMany

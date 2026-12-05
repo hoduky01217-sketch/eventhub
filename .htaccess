@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn truy cập file ẩn (.env, .git, ...)
+    RewriteRule ^\. - [F,L]
+
+    # Chặn truy cập trực tiếp vào các thư mục/file nội bộ của Laravel
+    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|tailwind\.config\.js|postcss\.config\.js|compose\.yaml)$ - [F,L]
+
+    # Chuyển hướng root và mọi request vào thư mục public/
+    RewriteRule ^$ public/index.php [L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

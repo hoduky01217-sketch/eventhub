@@ -90,7 +90,7 @@ class PaymentTest extends TestCase
         $user ??= $this->makeUser();
 
         $this->actingAs($user)
-            ->post(route('registrations.store', $event), ['method' => 'payWithATM'])
+            ->post(route('registrations.store', $event), ['method' => 'captureWallet'])
             ->assertRedirect(self::PAY_URL);
 
         $registration = Registration::where('user_id', $user->id)->where('event_id', $event->id)->firstOrFail();
@@ -116,7 +116,7 @@ class PaymentTest extends TestCase
             $raw = 'accessKey=access&amount=50000&extraData=&ipnUrl=' . route('payments.momo.ipn')
                 . "&orderId={$payment->order_id}&orderInfo={$request['orderInfo']}&partnerCode=MOMO"
                 . '&redirectUrl=' . route('payments.momo.return')
-                . "&requestId={$payment->order_id}&requestType=payWithATM";
+                . "&requestId={$payment->order_id}&requestType=captureWallet";
 
             return $request['signature'] === hash_hmac('sha256', $raw, 'secret')
                 && !isset($request['secretKey']);
@@ -133,7 +133,7 @@ class PaymentTest extends TestCase
         $this->actingAs($user)->get(route('registrations.index'))->assertSee('Chờ thanh toán');
 
         // Bấm thanh toán lại thì dùng lại liên kết vừa tạo
-        $this->actingAs($user)->post(route('payments.pay', $registration), ['method' => 'payWithATM'])
+        $this->actingAs($user)->post(route('payments.pay', $registration), ['method' => 'captureWallet'])
             ->assertRedirect(self::PAY_URL);
         $this->assertSame(1, Payment::count());
     }
@@ -279,7 +279,7 @@ class PaymentTest extends TestCase
         [$registration] = $this->buy($this->makeEvent());
 
         $this->actingAs($this->makeUser())
-            ->post(route('payments.pay', $registration), ['method' => 'payWithATM'])
+            ->post(route('payments.pay', $registration), ['method' => 'captureWallet'])
             ->assertForbidden();
     }
 

@@ -213,7 +213,7 @@
 
                     <div class="mt-8 flex flex-wrap gap-3">
                         <button type="submit"
-                                class="bg-blue-600 hover:bg-blue-700
+                                class="bg-[#D1410C] hover:bg-orange-700
                                        text-white px-6 py-3 rounded-lg transition">
                             {{ $event->exists ? 'Cập nhật sự kiện' : 'Tạo sự kiện' }}
                         </button>
